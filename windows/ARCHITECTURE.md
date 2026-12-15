@@ -79,3 +79,12 @@ The architecture is not considered proven until the project demonstrates:
 5. no disruption to the standard Windows shell or recovery shortcuts.
 
 Only after these checks should the first implementation milestone be considered complete.
+
+
+## Later safety gate: AppBar and work-area reservation
+
+AppBar registration, work-area reservation and taskbar auto-hide are **outside prototype stages P0–P4**. They must remain disabled until a separate P5 design and acceptance plan has been reviewed and passed.
+
+P5 must define a recovery mechanism before any feature is allowed to change the desktop work area. Its failure-injection coverage must include normal shutdown, forced process termination, an unresponsive UI process, watchdog failure, stale recovery state after restart, and Explorer restart. After each scenario, the standard Windows desktop, taskbar, work area and system shortcuts must remain usable.
+
+The watchdog and recovery journal mentioned in the prototype plan are proposals for P5, not implemented components or permission to begin AppBar work. The P0–P4 overlay must not register an AppBar or reserve the work area.
