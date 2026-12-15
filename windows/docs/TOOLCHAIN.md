@@ -1,212 +1,206 @@
 # Тулчейн Windows-порта Hyprora — результат проверки P0
 
-**Дата проверки:** 15.12.2026 (повторная проверка после установки Qt)  
+**Дата проверки:** 15.12.2026 (повторная проверка после переустановки Qt с комплектом MSVC 2022 64-bit)  
 **Ветка:** `windows-port`  
-**Статус:** **P0 не завершён успешно; P1 не готов.** Qt 6.12.1 установлен в `C:\Qt`, но только с kit **`mingw_64`**. Комплект **`msvc2022_64` отсутствует**, поэтому сборка временного Qt Quick/QML-проекта через CMake + Ninja + MSVC завершилась ошибкой. Приложение не собрано и не запускалось. Дополнительные компоненты не устанавливались.
+**Статус:** **P0 по тулчейну завершён успешно; P1 разблокирован.** Qt `6.12.1` установлен в `C:\Qt\6.12.1\msvc2022_64`; временный минимальный проект на C++20 / Qt Quick / QML (`qt_add_qml_module`) сконфигурирован, собран и запущен через CMake + Ninja + MSVC 2022 x64. Настоящее QML-окно открылось и отрисовалось. Комплект `mingw_64` в `C:\Qt\6.12.1` отсутствует и нигде не использовался.
 
-**Обозначения:** FOUND — найдено и проверено; MISSING — отсутствует; UNKNOWN — проверить невозможно (нет компонента или стенда); FAIL — проверка выполнена с отрицательным результатом.
+**Обозначения:** FOUND — найдено и проверено; MISSING — отсутствует; FAIL — проверка выполнена с отрицательным результатом.
 
 ---
 
-## 1. Краткий итог проверки Qt
+## 1. Краткий итог проверки
 
 | Проверка | Статус | Фактический результат |
 |---|---|---|
-| Установленная версия Qt | FOUND | `6.12.1` (`qmake -query QT_VERSION`, `qtpaths --qt-version`) |
-| Фактический путь установки | FOUND | `C:\Qt\6.12.1\mingw_64` (`QT_INSTALL_PREFIX:C:/Qt/6.12.1/mingw_64`), `QMAKE_XSPEC:win32-g++` |
-| Комплект `msvc2022_64` | **MISSING** | В `C:\Qt\6.12.1` присутствует только каталог `mingw_64`; каталога `msvc2022_64` и других MSVC-kit нет. В `InstallationLog.txt` установлен компонент `qt.qt6.6121.win64_mingw` (Qt для MinGW 15.1.0 64-bit), MSVC-компонент Qt не устанавливался |
-| Модули Core, Gui, Qml, Quick, Test | FOUND (только в `mingw_64`) | Все пять модулей присутствуют в `mingw_64`: есть CMake-конфиги, DLL (`Qt6Core.dll`, `Qt6Gui.dll`, `Qt6Qml.dll`, `Qt6Quick.dll`, `Qt6Test.dll`) и библиотеки `libQt6*.a`; для MSVC-сборки непригодны |
-| `Qt6Config.cmake` | FOUND (только в `mingw_64`) | `C:\Qt\6.12.1\mingw_64\lib\cmake\Qt6\Qt6Config.cmake`; второго файла в `C:\Qt` нет |
-| `qmake` | FOUND (только в `mingw_64`) | `C:\Qt\6.12.1\mingw_64\bin\qmake.exe`, версия Qt `6.12.1`; в `PATH` не входит |
-| `qtpaths` | FOUND (только в `mingw_64`) | `C:\Qt\6.12.1\mingw_64\bin\qtpaths.exe`, версия `6.12.1`; в `PATH` не входит |
-| `windeployqt` | FOUND (только в `mingw_64`) | `C:\Qt\6.12.1\mingw_64\bin\windeployqt.exe`, версия `6.12.1`; в `PATH` не входит |
-| `qmllint` | FOUND (только в `mingw_64`) | `C:\Qt\6.12.1\mingw_64\bin\qmllint.exe`, `qmllint 6.12.1`; в `PATH` не входит |
-| `qmlformat` | FOUND (только в `mingw_64`) | `C:\Qt\6.12.1\mingw_64\bin\qmlformat.exe`, `qmlformat 6.12.1`; в `PATH` не входит |
-| `qmlcachegen` | FOUND (только в `mingw_64`) | `C:\Qt\6.12.1\mingw_64\bin\qmlcachegen.exe`, `qmlcachegen 6.12.1`; в `PATH` не входит |
-| CMake `find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick Test)` с MSVC | FAIL для целевой конфигурации | Без указания пути CMake Qt не находит (код 1). С `CMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64` находит `Qt6 6.12.1`, но это **MinGW-kit**, а не `msvc2022_64` |
-| Сборка временного Qt Quick/QML-проекта через CMake + Ninja + MSVC | **FAIL** | Configure прошёл (код 0), но компиляция `cl.exe` завершилась ошибкой C1189; сборка остановлена с кодом 1. Причина: используются заголовки и mkspecs MinGW-kit (`mkspecs/win32-g++`) вместо MSVC-kit |
-| Запуск приложения и открытие QML-окна | UNKNOWN / не выполнялось | Исполняемый файл не создан из-за ошибки сборки; фактическое открытие QML-окна не подтверждено |
-| Совместимость Qt `msvc2022_64` с MSVC 14.44 и Windows SDK 10.0.26100.0 | UNKNOWN | Проверить невозможно: комплект `msvc2022_64` не установлен |
+| Каталог `C:\Qt\6.12.1\msvc2022_64` | FOUND | Существует; в `C:\Qt\6.12.1` находятся только `msvc2022_64` и `sha1s.txt`, каталога `mingw_64` нет |
+| Версия Qt | FOUND | `6.12.1` (`qmake -query QT_VERSION`, `qtpaths --qt-version`, `qmllint 6.12.1`, `qmlformat 6.12.1`, `qmlcachegen 6.12.1`, `windeployqt 6.12.1`, версия DLL `6.12.1.0`) |
+| Путь установки kit | FOUND | `QT_INSTALL_PREFIX = C:/Qt/6.12.1/msvc2022_64`, `QMAKE_XSPEC = win32-msvc` |
+| `Qt6Config.cmake` | FOUND | `C:\Qt\6.12.1\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake` |
+| Модуль Core | FOUND | `lib/cmake/Qt6Core/Qt6CoreConfig.cmake`, `bin/Qt6Core.dll`, `lib/Qt6Core.lib` |
+| Модуль Gui | FOUND | `lib/cmake/Qt6Gui/Qt6GuiConfig.cmake`, `bin/Qt6Gui.dll`, `lib/Qt6Gui.lib` |
+| Модуль Qml | FOUND | `lib/cmake/Qt6Qml/Qt6QmlConfig.cmake`, `bin/Qt6Qml.dll`, `lib/Qt6Qml.lib` |
+| Модуль Quick | FOUND | `lib/cmake/Qt6Quick/Qt6QuickConfig.cmake`, `bin/Qt6Quick.dll`, `lib/Qt6Quick.lib` |
+| Модуль Test | FOUND | `lib/cmake/Qt6Test/Qt6TestConfig.cmake`, `bin/Qt6Test.dll`, `lib/Qt6Test.lib` |
+| `qmllint` | FOUND | `C:\Qt\6.12.1\msvc2022_64\bin\qmllint.exe`, вывод `qmllint 6.12.1` |
+| `qmlformat` | FOUND | `C:\Qt\6.12.1\msvc2022_64\bin\qmlformat.exe`, вывод `qmlformat 6.12.1` |
+| `qmlcachegen` | FOUND | `C:\Qt\6.12.1\msvc2022_64\bin\qmlcachegen.exe`, вывод `qmlcachegen 6.12.1` |
+| `windeployqt` | FOUND | `C:\Qt\6.12.1\msvc2022_64\bin\windeployqt.exe`, вывод `6.12.1` |
+| CMake configure (`find_package(Qt6 6.12.1 REQUIRED COMPONENTS Core Gui Qml Quick Test)`) | PASS | Код 0; CMake 3.31.6-msvc6, генератор Ninja 1.12.1, компилятор MSVC 19.44.35230.0 (toolset 14.44.35207), `Qt6_FOUND=1`, `Qt6_VERSION=6.12.1` |
+| Компиляция и линковка smoke-проекта | PASS | Код 0; 19 шагов Ninja; все исходники, `qmlcachegen`, `moc`, `rcc`, `qmltyperegistrar` отработали бинарниками из `msvc2022_64`; создан `HyproraP0QtSmoke.exe` |
+| Запуск и открытие настоящего QML-окна | PASS | Код 0; корневой объект `Main_QMLTYPE_0` загружен; `visible=1 exposed=1`, окно `640x400`, заголовок `Hyprora P0 Qt 6.12.1 MSVC Smoke`; снимок окна `640x400` сохранён и визуально подтверждён |
+| Отсутствие зависимостей от `mingw_64` | PASS | В `build.ninja` 0 упоминаний `mingw` и 44 упоминания `msvc2022_64`; все импорты exe и инструменты Qt — из `C:\Qt\6.12.1\msvc2022_64` |
+| Совместимость `msvc2022_64` с MSVC 14.44 и Windows SDK 10.0.26100.0 | PASS | Сборка и запуск подтверждены |
 
 ---
 
-## 2. Проверенная нативная конфигурация (без Qt)
-
-Эти компоненты проверены ранее и остаются доступными:
+## 2. Нативная конфигурация (без изменений)
 
 | Компонент | Статус | Значение |
 |---|---|---|
 | ОС | FOUND | Windows 11 Enterprise `10.0.26200`, x64 (Windows 10 22H2 не проверялась) |
 | Visual Studio Build Tools 2022 | FOUND | `17.14.45`, `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools` |
 | MSVC x64 | FOUND | Toolset `14.44.35207`, `cl.exe` `19.44.35230` для x64; после `vcvars64.bat` |
-| Windows SDK | FOUND | `10.0.26100.0`; проверены `windows.h`, `shellapi.h`, `winuser.h`, `winrt\Windows.Foundation.h`, `shell32.lib`, `user32.lib`, `gdi32.lib`, `ucrt.lib`, `rc.exe`, `mt.exe` |
+| Windows SDK | FOUND | `10.0.26100.0`; `rc.exe`, `mt.exe`, libs задействованы при линковке smoke-проекта |
 | CMake (Build Tools) | FOUND | `3.31.6-msvc6`; после `vcvars64.bat` |
 | Ninja (Build Tools) | FOUND | `1.12.1`; после `vcvars64.bat` |
-| MSBuild / `link` / `dumpbin` | FOUND | MSBuild `17.14.60.43110`; `link` `14.44.35230.0`; `dumpbin.exe` в каталоге MSVC |
-| Smoke-сборка C++20 без Qt | FOUND (ранее проверено) | Временный проект с `windows.h`/`shellapi.h` и линковкой `shell32`/`user32` собран и запущен с кодом 0 |
 | Права процесса | FOUND | `IsAdmin=False` |
 | Дисплей | FOUND | 1 дисплей `1920x1080`, рабочая область `1920x1032`; второй дисплей с другим DPI не подтверждён |
 
-Дополнительно в `C:\Qt\Tools` установлены собственные CMake `3.30.5`, Ninja `1.12.1`, MinGW `15.1.0 64-bit` и Qt Creator `21.0.0`. В проверке использовались CMake и Ninja из Build Tools; MinGW-компилятор для целевой сборки не применялся.
+В `C:\Qt\Tools` установлены `CMake_64`, `Ninja`, `QtCreator`, `sdktool`. MinGW-компилятор в проверке не применялся; `C:\Qt\6.12.1\mingw_64` отсутствует.
 
 ---
 
-## 3. Детали проверки Qt
+## 3. Детали проверки Qt `msvc2022_64`
 
-### 3.1. Версия и путь
-
-```text
-qmake -query QT_VERSION        -> 6.12.1
-qmake -query QT_INSTALL_PREFIX -> C:/Qt/6.12.1/mingw_64
-qmake -query QMAKE_XSPEC       -> win32-g++
-qtpaths --qt-version           -> 6.12.1
-qtpaths --query QT_INSTALL_PREFIX -> C:/Qt/6.12.1/mingw_64
-```
-
-Содержимое `C:\Qt\6.12.1`: только каталог `mingw_64` и файл `sha1s.txt`. Каталог `msvc2022_64` отсутствует. Поиск по `C:\Qt` находит единственный `Qt6Config.cmake` — внутри `mingw_64`.
-
-### 3.2. Модули в `mingw_64`
-
-| Модуль | CMake-конфиг | DLL | Библиотека MinGW | Пригодность для MSVC |
-|---|---|---|---|---|
-| Core | `Qt6CoreConfig.cmake` — есть | `Qt6Core.dll` — есть | `libQt6Core.a` — есть | Нет (MinGW ABI) |
-| Gui | `Qt6GuiConfig.cmake` — есть | `Qt6Gui.dll` — есть | `libQt6Gui.a` — есть | Нет (MinGW ABI) |
-| Qml | `Qt6QmlConfig.cmake` — есть | `Qt6Qml.dll` — есть | `libQt6Qml.a` — есть | Нет (MinGW ABI) |
-| Quick | `Qt6QuickConfig.cmake` — есть | `Qt6Quick.dll` — есть | `libQt6Quick.a` — есть | Нет (MinGW ABI) |
-| Test | `Qt6TestConfig.cmake` — есть | `Qt6Test.dll` — есть | `libQt6Test.a` — есть | Нет (MinGW ABI) |
-
-В `mingw_64` также установлены дополнительные компоненты (Qt Quick Controls 2, Network, Sql, Svg, ShaderTools, Charts, Multimedia, Quick3D и др.), но они относятся к MinGW-kit и для целевой конфигурации `msvc2022_64` не считаются доступными.
-
-### 3.3. Проверка CMake `find_package`
-
-Временный `CMakeLists.txt`:
-
-```cmake
-cmake_minimum_required(VERSION 3.24)
-project(HyproraP0FindQt LANGUAGES CXX)
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick Test)
-message(STATUS "Qt6_FOUND=${Qt6_FOUND} Qt6_VERSION=${Qt6_VERSION} Qt6_DIR=${Qt6_DIR}")
-```
-
-Результаты после `vcvars64.bat` (компилятор MSVC 19.44.35230.0, генератор Ninja):
-
-- **Без `CMAKE_PREFIX_PATH`**: configure завершился с кодом 1 — `Qt6` не найден (Qt не прописан в `PATH` и переменных окружения `QT*`/`QML*` нет).
-- **С `-DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64`**: configure завершился с кодом 0 и вывел:
+### 3.1. Версия, путь и инструменты
 
 ```text
-Qt6_FOUND=1 Qt6_VERSION=6.12.1 Qt6_DIR=C:/Qt/6.12.1/mingw_64/lib/cmake/Qt6
+qmake -query QT_VERSION            -> 6.12.1
+qmake -query QT_INSTALL_PREFIX     -> C:/Qt/6.12.1/msvc2022_64
+qmake -query QMAKE_XSPEC           -> win32-msvc
+qtpaths --qt-version               -> 6.12.1
+qmllint --version                  -> qmllint 6.12.1
+qmlformat --version                -> qmlformat 6.12.1
+qmlcachegen --version              -> qmlcachegen 6.12.1
+windeployqt --version              -> 6.12.1
+(Get-Item Qt6Core.dll).VersionInfo -> FileVersion 6.12.1.0, ProductVersion 6.12.1.0
 ```
 
-  Это означает лишь то, что CMake обнаружил **MinGW-kit** Qt 6.12.1. Для целевой конфигурации `msvc2022_64` результат не является успешным: `Qt6_FOUND=1` не гарантирует совместимость ABI и kit.
+Содержимое `C:\Qt\6.12.1`: только `msvc2022_64` и `sha1s.txt`.
 
-### 3.4. Попытка сборки временного Qt Quick/QML-проекта
+### 3.2. Модули и CMake-конфиги
 
-Проект создан **вне репозитория**: `C:\Users\hlepnik\AppData\Local\Temp\opencode\hyprora-p0-qtsmoke`.  
-Состав: `CMakeLists.txt`, `main.cpp`, `Main.qml` (минимальное `Window` с `Rectangle` и `Text`), используется `qt_add_executable`, `qt_add_qml_module(URI Hyprora.P0Smoke VERSION 1.0 QML_FILES Main.qml)`, линковка с `Qt6::Core`, `Qt6::Gui`, `Qt6::Qml`, `Qt6::Quick`; `Qt6::Test` проверяется через `find_package`.
+| Модуль | CMake-конфиг в `lib/cmake` | DLL в `bin` | Импорт-библиотека в `lib` |
+|---|---|---|---|
+| Core | `Qt6Core/Qt6CoreConfig.cmake` | `Qt6Core.dll` | `Qt6Core.lib` |
+| Gui | `Qt6Gui/Qt6GuiConfig.cmake` | `Qt6Gui.dll` | `Qt6Gui.lib` |
+| Qml | `Qt6Qml/Qt6QmlConfig.cmake` | `Qt6Qml.dll` | `Qt6Qml.lib` |
+| Quick | `Qt6Quick/Qt6QuickConfig.cmake` | `Qt6Quick.dll` | `Qt6Quick.lib` |
+| Test | `Qt6Test/Qt6TestConfig.cmake` | `Qt6Test.dll` | `Qt6Test.lib` |
 
-Команды (в `cmd` после `vcvars64.bat`):
+Дополнительно в kit присутствуют `Qt6`, `Qt6QuickControls2`, `Qt6Widgets` и другие модули, а также QML-импорты в `qml/` (включая `QtQuick`, `QtQuick/Controls`, `QtQuick/Window`). Для P0 использованы только Core, Gui, Qml, Quick и Test.
+
+### 3.3. Временный smoke-проект (вне репозитория)
+
+Расположение: `C:\Users\hlepnik\AppData\Local\Temp\opencode\hyprora-p0-qtsmoke-msvc`.
+
+Состав:
+- `CMakeLists.txt` — `cmake_minimum_required(VERSION 3.24)`, `project(HyproraP0QtSmoke LANGUAGES CXX)`, `CMAKE_CXX_STANDARD 20`, `find_package(Qt6 6.12.1 REQUIRED COMPONENTS Core Gui Qml Quick Test)`, `qt_standard_project_setup(REQUIRES 6.12)`, `qt_add_executable`, `qt_add_qml_module(URI Hyprora.P0Smoke VERSION 1.0 QML_FILES Main.qml)`, линковка с `Qt6::Core`, `Qt6::Gui`, `Qt6::Qml`, `Qt6::Quick`, `Qt6::Test`;
+- `main.cpp` — `QGuiApplication`, `QQmlApplicationEngine::loadFromModule("Hyprora.P0Smoke", "Main")`, проверка корневого `QQuickWindow`, захват окна через `QQuickWindow::grabWindow()` и вывод состояния окна;
+- `Main.qml` — `Window` `640x400` с `Rectangle` и `Text`.
+
+Configure (после `vcvars64.bat`, MSVC 19.44.35230.0, Ninja):
 
 ```bat
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/mingw_64
-cmake --build build
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ^
+  -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/msvc2022_64
 ```
 
-Фактический результат:
-
-- Configure: **код 0**; CMake определил `MSVC 19.44.35230.0`, сгенерировал Ninja-проект. Шаги `qmlimportscanner`, `moc`, `rcc`, `qmlcachegen`, `qmltyperegistrar` выполнились бинарниками из `C:\Qt\6.12.1\mingw_64\bin`.
-- Build: **код 1**. Компиляция `main.cpp` и сгенерированных QML-файлов через `cl.exe` упала с ошибкой:
+Ключевые строки вывода (код 0):
 
 ```text
-C:\Qt\6.12.1\mingw_64\include\QtCore/qcompilerdetection.h(1369):
-fatal error C1189: #error:  "Qt requires a C++17 compiler, and a suitable value for __cplusplus.
-On MSVC, you must pass the /Zc:__cplusplus option to the compiler."
+-- The CXX compiler identification is MSVC 19.44.35230.0
+-- Qt6_FOUND=1 Qt6_VERSION=6.12.1 Qt6_DIR=C:/Qt/6.12.1/msvc2022_64/lib/cmake/Qt6
+-- Qt6Core_DIR=C:/Qt/6.12.1/msvc2022_64/lib/cmake/Qt6Core
+-- Qt6Gui_DIR=C:/Qt/6.12.1/msvc2022_64/lib/cmake/Qt6Gui
+-- Qt6Qml_DIR=C:/Qt/6.12.1/msvc2022_64/lib/cmake/Qt6Qml
+-- Qt6Quick_DIR=C:/Qt/6.12.1/msvc2022_64/lib/cmake/Qt6Quick
+-- Qt6Test_DIR=C:/Qt/6.12.1/msvc2022_64/lib/cmake/Qt6Test
+-- Configuring done (4.6s)
+-- Generating done (0.2s)
 ```
 
-Причина: для сборки MSVC был указан MinGW-kit Qt. Его `mkspecs/win32-g++` не передаёт MSVC-опцию `/Zc:__cplusplus`, а импортируемые библиотеки `libQt6*.a` собраны для MinGW и несовместимы с компоновщиком MSVC. Исправлять это обходными флагами или смешивать MinGW и MSVC нельзя — требуется установка отдельного комплекта `msvc2022_64`.
+Предупреждение `Could NOT find WrapVulkanHeaders (missing: Vulkan_INCLUDE_DIR)` не является блокирующим: Qt Quick собрался и работает через доступный RHI-бэкенд.
 
-- Запуск приложения: **не выполнялся**, так как `HyproraP0QtSmoke.exe` не создан. Открытие QML-окна не подтверждено (UNKNOWN).
+Сборка (`cmake --build build --verbose`), код 0:
+- `cl.exe` из `VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64` с `/std:c++20`, `/Zc:__cplusplus`, `/permissive-`, `/utf-8`;
+- include-пути только из `C:\Qt\6.12.1\msvc2022_64\include` и `mkspecs\win32-msvc`;
+- `qmlcachegen.exe`, `moc.exe`, `rcc.exe`, `qmltyperegistrar.exe`, `cmake_automoc_parser.exe` — из `C:\Qt\6.12.1\msvc2022_64\bin`;
+- линковка с `C:\Qt\6.12.1\msvc2022_64\lib\Qt6Quick.lib`, `Qt6Test.lib`, `Qt6Gui.lib`, `Qt6Qml.lib`, `Qt6Core.lib` и системными `d3d11.lib`, `dxgi.lib`, `shell32.lib` и др.;
+- результат: `build\HyproraP0QtSmoke.exe` (48 128 байт).
+
+Проверка отсутствия MinGW: в `build\build.ninja` — 0 вхождений `mingw` и 44 вхождения `msvc2022_64`.
+
+### 3.4. Запуск и подтверждение QML-окна
+
+Запуск из `build` с добавлением `C:\Qt\6.12.1\msvc2022_64\bin` в `PATH` (Qt в системный `PATH` не прописан). Код возврата **0**, вывод:
+
+```text
+QML root object loaded: Main_QMLTYPE_0
+visible=1 exposed=1 size=640x400 title="Hyprora P0 Qt 6.12.1 MSVC Smoke" grab=640x400 saved=1 path=p0_qml_window.png
+```
+
+Сохранённый снимок `build\p0_qml_window.png` (12 422 байта, `640x400`) открыт и визуально проверен: отрисовано окно с тёмным фоном и текстом «Hyprora P0 — Qt Quick / QML 6.12.1 msvc2022_64». Это подтверждает, что настоящее QML-окно не только создано, но и отрисовано GPU/RHI-бэкендом.
 
 ---
 
 ## 4. Команды проверки (воспроизводимо)
 
-### 4.1. Версии Qt и инструментов (cmd/PowerShell)
+### 4.1. Версии Qt и инструментов (PowerShell)
 
 ```powershell
-$qt = 'C:\Qt\6.12.1\mingw_64\bin'
-& "$qt\qmake.exe" -query QT_VERSION
-& "$qt\qmake.exe" -query QT_INSTALL_PREFIX
-& "$qt\qmake.exe" -query QMAKE_XSPEC
-& "$qt\qtpaths.exe" --qt-version
-& "$qt\qmllint.exe" --version
-& "$qt\qmlformat.exe" --version
-& "$qt\qmlcachegen.exe" --version
-& "$qt\windeployqt.exe" --version
-Get-ChildItem 'C:\Qt\6.12.1' -Directory | Select-Object -ExpandProperty FullName
+$bin = 'C:\Qt\6.12.1\msvc2022_64\bin'
+& "$bin\qmake.exe" -query QT_VERSION
+& "$bin\qmake.exe" -query QT_INSTALL_PREFIX
+& "$bin\qmake.exe" -query QMAKE_XSPEC
+& "$bin\qtpaths.exe" --qt-version
+& "$bin\qmllint.exe" --version
+& "$bin\qmlformat.exe" --version
+& "$bin\qmlcachegen.exe" --version
+& "$bin\windeployqt.exe" --version
 Test-Path 'C:\Qt\6.12.1\msvc2022_64\lib\cmake\Qt6\Qt6Config.cmake'
+Get-ChildItem 'C:\Qt\6.12.1' -Directory | Select-Object -ExpandProperty Name
 ```
 
 ### 4.2. Нативное окружение (cmd)
 
 ```bat
 call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
-cl
 cmake --version
 ninja --version
 ```
 
-### 4.3. Проверка CMake для целевого kit (после установки `msvc2022_64`)
+### 4.3. Сборка и запуск smoke-проекта (cmd после `vcvars64.bat`)
 
 ```bat
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug ^
+cd /d C:\Users\hlepnik\AppData\Local\Temp\opencode\hyprora-p0-qtsmoke-msvc
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release ^
   -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/msvc2022_64
 cmake --build build
+set "PATH=C:\Qt\6.12.1\msvc2022_64\bin;%PATH%"
+build\HyproraP0QtSmoke.exe
 ```
 
-Ожидаемый путь kit после установки: `C:\Qt\6.12.1\msvc2022_64` (фактический путь проверить и зафиксировать).
+---
+
+## 5. Ограничения и замечания
+
+1. Qt `bin` не входит в системный `PATH`; путь `C:\Qt\6.12.1\msvc2022_64` нужно передавать через `CMAKE_PREFIX_PATH` (в будущем — `windows/CMakePresets.json`), а для запуска добавлять `C:\Qt\6.12.1\msvc2022_64\bin` в `PATH` или разворачивать DLL через `windeployqt`.
+2. Проверка выполнена на Windows 11 без прав администратора; Windows 10 22H2 и второй дисплей с другим DPI не проверялись (остаётся ограничением приёмки P1/P4).
+3. `windeployqt` проверен только на наличие и версию; упаковка/деплой в P0 не требовались.
+4. Ранее найденный `PySide6 6.9.3` в постороннем venv и запись реестра `HKCU\SOFTWARE\QtProject` (`qtVersion=5.15.16`) не являются тулчейном проекта.
+5. Файл назван `TOOLCHAIN.md`; в существующих документах встречается `windows/docs/toolchain.md` (на Windows это один путь, на регистрозависимых системах — разные).
 
 ---
 
-## 5. Что необходимо установить (после отдельного согласования)
+## 6. Готовность к P1
 
-1. **Qt 6.12.1 → компонент «MSVC 2022 64-bit»** (пакет установщика `qt.qt6.6121.win64_msvc2022_64`) через уже установленный `C:\Qt\MaintenanceTool.exe`. Это добавит kit `C:\Qt\6.12.1\msvc2022_64` с модулями Core, Gui, Qml, Quick, Test и инструментами (`qmake`, `qtpaths`, `windeployqt`, `qmllint`, `qmlformat`, `qmlcachegen` и др.) для MSVC-сборки.
-2. **Ничего не менять в существующем MinGW-kit и не переходить на MinGW** в качестве целевой конфигурации: архитектура и `windows/QT_DEPENDENCIES.md` фиксируют `msvc2022_64` + MSVC v143 x64.
-3. Дополнительные Qt-модули и Linux-зависимости upstream (`DBus`, `PkgConfig`, `libqalculate`, PipeWire, Aubio, Cava, `sensorslib`, `LayerShellQt`) на этапе P0/P1 не устанавливать.
-4. После установки MSVC-kit повторить проверки из раздела 4 с путём `C:/Qt/6.12.1/msvc2022_64`: `find_package`, сборку временного Qt Quick/QML-проекта, запуск и подтверждение открытия QML-окна.
+**P0 (проверка тулчейна и smoke-сборка) ЗАВЕРШЁН. P1 РАЗБЛОКИРОВАН.**
 
----
+Выполнены все условия перехода:
 
-## 6. Выявленные ограничения и проблемы
+- [x] Установлен компонент Qt 6.12.1 **MSVC 2022 64-bit**, каталог `C:\Qt\6.12.1\msvc2022_64` существует, `mingw_64` отсутствует;
+- [x] `qmake -query QMAKE_XSPEC` = `win32-msvc`, `QT_INSTALL_PREFIX` = `C:/Qt/6.12.1/msvc2022_64`;
+- [x] `find_package(Qt6 6.12.1 REQUIRED COMPONENTS Core Gui Qml Quick Test)` с `CMAKE_PREFIX_PATH=C:/Qt/6.12.1/msvc2022_64` и MSVC проходит;
+- [x] временный Qt Quick/QML-проект с `qt_add_qml_module` собирается через CMake + Ninja + MSVC с кодом 0;
+- [x] приложение запускается и фактически открывает и отрисовывает QML-окно;
+- [x] реальные версия/путь kit и результаты проверок зафиксированы в этом документе.
 
-1. **Блокер P0/P1:** установлен только MinGW-kit Qt `6.12.1` (`mingw_64`); требуемый kit `msvc2022_64` отсутствует.
-2. **Сборка CMake + Ninja + MSVC не проходит** с MinGW-kit (ошибка C1189); смешивать kit нельзя.
-3. **Запуск приложения не проверялся** — исполняемый файл не создан; QML-окно не подтверждено.
-4. **Qt и его `bin` не прописаны в `PATH`**; CMake без `CMAKE_PREFIX_PATH` Qt не видит. После установки корректного kit путь нужно передавать явно или через `CMakePresets.json`.
-5. **Проверка выполнена на Windows 11**, не на Windows 10 22H2; второй дисплей с другим DPI не подтверждён; процесс без прав администратора.
-6. Ранее найденный `PySide6 6.9.3` в постороннем venv и запись реестра `HKCU\SOFTWARE\QtProject` (`qtVersion=5.15.16`) по-прежнему не являются тулчейном проекта.
-7. Файл назван `TOOLCHAIN.md`; в существующих документах встречается `windows/docs/toolchain.md` (на Windows это один путь, на регистрозависимых системах — разные).
+Следующий шаг — реализация P1 (`windows/CMakeLists.txt`, `windows/CMakePresets.json`, исходники каркаса и панели) по `windows/PROTOTYPE_PLAN.md`. Ограничения по мультимониторному DPI (нужен второй дисплей) остаются в силе и должны быть учтены в приёмке P1.
 
 ---
 
-## 7. Готовность к P1
-
-**P1 НЕ ГОТОВ (BLOCKED).**
-
-Нативный тулчейн MSVC 2022 x64 + Windows SDK `10.0.26100.0` + CMake 3.31.6 + Ninja 1.12.1 исправен (подтверждено smoke-сборкой без Qt), но минимальный Qt Quick/QML-проект с ним **не собирается и не запускается**, потому что отсутствует Qt kit `msvc2022_64`.
-
-Условия перехода к P1 после согласования установки:
-
-- [ ] Установлен компонент Qt 6.12.1 **MSVC 2022 64-bit**, каталог `C:\Qt\6.12.1\msvc2022_64` существует;
-- [ ] `qmake -query QMAKE_XSPEC` для этого kit соответствует MSVC (`win32-msvc`), путь указывает на `msvc2022_64`;
-- [ ] `find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick Test)` с `CMAKE_PREFIX_PATH=C:/Qt/6.12.1/msvc2022_64` и компилятором MSVC проходит успешно;
-- [ ] временный Qt Quick/QML-проект собирается через CMake + Ninja + MSVC с кодом 0;
-- [ ] приложение запускается и фактически открывает QML-окно;
-- [ ] реальные версия/путь kit и результаты проверок зафиксированы в этом документе;
-- [ ] только после этого создаются `windows/CMakeLists.txt`, `windows/CMakePresets.json` и исходники P1.
-
----
-
-## 8. Связанные документы
+## 7. Связанные документы
 
 - `windows/QT_DEPENDENCIES.md` — требования к Qt, модулям и тулчейну.
 - `windows/PROTOTYPE_PLAN.md` — этапы P0–P4 и шлюз P5.
