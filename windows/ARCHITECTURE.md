@@ -18,7 +18,7 @@ The Windows port must not assume that Linux, Wayland or Hyprland facilities exis
 | Build system | CMake |
 | Windows integration | Win32, WinRT and COM where appropriate |
 
-The exact Qt minor version, compiler, Windows SDK and dependency set must be fixed during the toolchain validation milestone. The badge in the main README describes the current direction, not a completed compatibility test.
+The exact Qt patch version, compiler toolset, Windows SDK and dependency set must be fixed during toolchain validation. If Windows 10 remains a target, the first candidate should be Qt 6.12.x: the official [Qt 6.12 Windows support matrix](https://doc.qt.io/qt-6.12/windows.html) lists Windows 10 (1809+) and Windows 11 with MSVC 2022, and identifies Qt 6.12 as the last version supporting Windows 10. The badge in the main README describes the current direction, not a completed compatibility test. Exact compatibility with the installed MSVC 14.44 toolset still requires a real build.
 
 ## Proposed layers
 
