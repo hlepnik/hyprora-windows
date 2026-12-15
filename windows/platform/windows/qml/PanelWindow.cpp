@@ -52,6 +52,36 @@ void PanelWindow::setHeightLogical(int value)
     applyGeometry(QStringLiteral("heightLogical changed"));
 }
 
+void PanelWindow::setStackingHeightLogical(int value)
+{
+    const int clamped = qBound(24, value, 128);
+    if (clamped != value) {
+        qWarning().noquote() << QStringLiteral("[PanelWindow] stackingHeightLogical=%1 out of range, clamped to %2")
+                                    .arg(value)
+                                    .arg(clamped);
+    }
+    if (m_stackingHeightLogical == clamped)
+        return;
+    m_stackingHeightLogical = clamped;
+    emit stackingHeightLogicalChanged();
+    applyGeometry(QStringLiteral("stackingHeightLogical changed"));
+}
+
+void PanelWindow::setStackingProgress(qreal value)
+{
+    const qreal clamped = qBound(0.0, value, 1.0);
+    if (qFuzzyCompare(m_stackingProgress + 1.0, clamped + 1.0))
+        return;
+    m_stackingProgress = clamped;
+    emit stackingProgressChanged();
+    applyGeometry(QStringLiteral("stackingProgress changed"));
+}
+
+int PanelWindow::effectiveHeightLogical() const
+{
+    return qRound(m_heightLogical + (m_stackingHeightLogical - m_heightLogical) * m_stackingProgress);
+}
+
 void PanelWindow::setEdge(Edge edge)
 {
     if (edge != Top) {
@@ -160,7 +190,11 @@ void PanelWindow::applyGeometry(const QString &reason)
     }
 
     const QRect available = target->availableGeometry();
-    const QRect requested(available.x(), available.y(), available.width(), m_heightLogical);
+    const int height = effectiveHeightLogical();
+    // 0 = flush with the top edge, 1 = flush with the bottom of the usable
+    // desktop area (above the Windows taskbar; the work area is never reserved).
+    const int y = available.y() + qRound((available.height() - height) * m_stackingProgress);
+    const QRect requested(available.x(), y, available.width(), height);
     const QRect before = geometry();
     if (before != requested)
         setGeometry(requested);
@@ -171,7 +205,8 @@ void PanelWindow::applyGeometry(const QString &reason)
         << QStringLiteral(
                "[PanelWindow] geometry reason=\"%1\" screen=%2 avail=(%3,%4 %5x%6) "
                "requested=(%7,%8 %9x%10) actualLogical=(%11,%12 %13x%14) "
-               "physical=(%15,%16 %17x%18) dpr=%19 heightLogical=%20 dpi=%21")
+               "physical=(%15,%16 %17x%18) dpr=%19 heightLogical=%20 dpi=%21 "
+               "stackProgress=%22 effectiveHeight=%23")
                .arg(reason, target->name())
                .arg(available.x())
                .arg(available.y())
@@ -191,7 +226,9 @@ void PanelWindow::applyGeometry(const QString &reason)
                .arg(info.physicalRect.height())
                .arg(target->devicePixelRatio(), 0, 'f', 2)
                .arg(m_heightLogical)
-               .arg(info.dpi);
+               .arg(info.dpi)
+               .arg(m_stackingProgress, 0, 'f', 3)
+               .arg(height);
 }
 
 void PanelWindow::applyNativeStyle(const QString &reason)

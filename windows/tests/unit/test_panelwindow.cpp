@@ -34,6 +34,7 @@ private slots:
     void requestCloseEmitsSignal();
     void reserveWorkAreaTrueIsRejectedAndLogged();
     void geometryAndStyleFollowAvailableGeometry();
+    void stackingGeometryInterpolatesBetweenTopAndBottom();
 };
 
 void TestPanelWindow::defaults()
@@ -121,6 +122,45 @@ void TestPanelWindow::geometryAndStyleFollowAvailableGeometry()
         QCOMPARE(info.physicalRect.top, available.y());
         QCOMPARE(info.physicalRect.height(), 40);
     }
+}
+
+void TestPanelWindow::stackingGeometryInterpolatesBetweenTopAndBottom()
+{
+    QScreen *screen = QGuiApplication::primaryScreen();
+    QVERIFY(screen);
+
+    PanelWindow window;
+    window.setScreen(screen);
+    // BarWrapper-style geometry: 60 DIP at the top, 40 DIP while stacking.
+    window.setHeightLogical(60);
+    window.setStackingHeightLogical(40);
+    QCOMPARE(window.stackingProgress(), 0.0);
+    QCOMPARE(window.effectiveHeightLogical(), 60);
+    window.prepareForShow();
+
+    const QRect available = screen->availableGeometry();
+    QCOMPARE(window.geometry(), QRect(available.x(), available.y(), available.width(), 60));
+
+    // Half-way: height and y are interpolated, never a hard jump.
+    window.setStackingProgress(0.5);
+    QCOMPARE(window.stackingProgress(), 0.5);
+    QCOMPARE(window.effectiveHeightLogical(), 50);
+    const int expectedMidY = available.y() + qRound((available.height() - 50) * 0.5);
+    QCOMPARE(window.geometry(), QRect(available.x(), expectedMidY, available.width(), 50));
+
+    // Fully stacked: 40 DIP flush with the bottom of the available area
+    // (above the Windows taskbar), work area untouched.
+    window.setStackingProgress(1.0);
+    QCOMPARE(window.effectiveHeightLogical(), 40);
+    QCOMPARE(window.geometry(), QRect(available.x(),
+                                      available.y() + available.height() - 40,
+                                      available.width(), 40));
+    QCOMPARE(window.reserveWorkArea(), false);
+
+    // Back to the top: exact original rect again.
+    window.setStackingProgress(0.0);
+    QCOMPARE(window.effectiveHeightLogical(), 60);
+    QCOMPARE(window.geometry(), QRect(available.x(), available.y(), available.width(), 60));
 }
 
 QTEST_MAIN(TestPanelWindow)

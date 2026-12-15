@@ -1,0 +1,115 @@
+Hyprora P1.2 — verification summary
+====================================
+Date        : 2026-12-15
+Branch      : windows-port (parent commit 8222088, P1.1 visual redesign preserved)
+Scope       : faithful Windows port of the Hyprstack bar (Bar.qml / BarWrapper.qml)
+              with animated Scrolling (top) <-> Stacking (bottom) layout transition
+
+Host / build
+------------
+OS          : Windows 11 Enterprise 10.0.26200 (single display, no second monitor)
+Display     : 1920x1080 @ 96 DPI (100 %), DPR 1.00, VG259QMR5A
+Work area   : (0,0 1920x1032); Windows taskbar (0,1032 1920x48), Explorer PID 28492
+Toolchain   : MSVC 2022 x64, Qt 6.12.1, C++20, CMake + Ninja, Release
+Executable  : windows/build/bin/Hyprora.exe
+
+1. P1.2 transition harness — windows/tests/manual/p1_2_transition.ps1
+----------------------------------------------------------------------
+Result: 14 PASS, 0 FAIL (see p1.2-transition-output.txt, p1.2-run-log.txt)
+
+[PASS] P1.2-TOP-WINDOW        one visible panel, rect (0,0 1920x60)
+[PASS] P1.2-TOP-DPI           GetDpiForWindow=96, awareness=2 (per-monitor)
+[PASS] P1.2-TOP-STYLES        ExStyle=0x8080088 Style=0x96000000: tool, topmost,
+                              noactivate; no caption / thick frame / appwindow
+[PASS] P1.2-TOP-WORKAREA      work area (0,0 1920x1032), tray and Explorer unchanged
+[PASS] P1.2-BOTTOM-WINDOW     after toggle click: rect (0,992 1920x40)
+[PASS] P1.2-BOTTOM-DPI        96 DPI / per-monitor aware in the bottom state too
+[PASS] P1.2-BOTTOM-WORKAREA   work area, tray and Explorer still unchanged
+[PASS] P1.2-TRANSITION-GEOMETRY  130 geometry samples, 119 intermediate rects,
+                              final requested (0,992 1920x40); every sample keeps
+                              avail=(0,0 1920x1032) and dpr=1.00
+[PASS] P1.2-LOG-CLEAN         0 WARN / CRIT / FATAL lines since launch
+[PASS] P1.2-RETURN-TOP-WINDOW back to (0,0 1920x60)
+[PASS] P1.2-RETURN-WORKAREA   work area, tray and Explorer unchanged
+[PASS] P1.2-TRANSITION-REVERSE   130 geometry samples, 119 intermediate rects,
+                              final requested (0,0 1920x60)
+[PASS] P1.2-EXIT              power click -> exit code 0, no process left
+[PASS] P1.2-EXIT-WORKAREA     work area/tray/Explorer unchanged after exit
+
+Screenshots of the same run: top-1920x1080.png, bottom-1920x1080.png,
+returned-top-1920x1080.png (full desktop, 1920x1080).
+
+2. Transition timing and interpolation — transition-samples.txt
+---------------------------------------------------------------
+Top -> bottom: 131 geometry updates over 0.421 s (420 ms, Easing.OutCubic),
+               p 0.021 -> 1.000, height 60 -> 40, y 21 -> 992.
+Bottom -> top: 130 geometry updates over 0.417 s, p 0.958 -> 0.000,
+               height 41 -> 60, y 949 -> 0.
+Every sample matches h = round(60 - 20*p) (+/-0.5 px, printed p) and
+y = round((1032 - h)*p) (+/-0.94 px, printed p); effectiveHeight always equals
+the window height. No sample changes avail/dpr/x/width.
+Recorded frames (transition.gif, transition.mp4, transition-frames-*.png) come
+from the same run (21:32:29.232 startup); the log excerpt is transition-log.txt.
+
+3. Unit tests — windows/build/bin/test_panelwindow.exe
+------------------------------------------------------
+Result: Totals: 9 passed, 0 failed, 0 skipped, 0 blacklisted, 14 ms (exit 0)
+New test: stackingGeometryInterpolatesBetweenTopAndBottom
+  p=0.0   -> (0,0 1920x60)
+  p=0.5   -> (0,491 1920x50)
+  p=1.0   -> (0,992 1920x40)
+Output: test_panelwindow-output.txt
+
+4. P1 regression acceptance — windows/tests/manual/p1_acceptance.ps1
+--------------------------------------------------------------------
+Result: 22 PASS, 0 FAIL, 1 NOT RUN (Ctrl+Alt+Del / Win+L SAS, not automatable)
+Top bar geometry (0,0 1920x60), styles, DPI, overlay focus, single instance,
+shortcuts (Win, Win+D, Alt+Tab, Ctrl+Shift+Esc), taskkill/recovery and clean
+exit all still pass. Output and screenshots: p1-acceptance/ (p1-acceptance-output.txt,
+p1-run-log.txt, p1-panel-100.png, p1-panel-with-foreground-window.png,
+p1-alt-tab-switcher.png).
+
+5. QML lint — qmllint 6.12.1
+----------------------------
+Command: qmllint.exe -I windows/qml -I windows/build windows/qml/bar/*.qml
+Result : exit 0, no syntax errors and no property-override warnings (the
+         previous "scale" override was renamed to uiScale). 120 remaining
+         warnings are file-mode type-resolution noise: unqualified access to
+         the Theme singleton and unresolved sibling/module types (e.g.
+         HyprLogo "not found", width/height on QObject) because the files are
+         linted outside the built Hyprora QML module. The same files build and
+         run without warnings in the embedded qmlcache.
+Output: qmllint-output.txt
+
+6. Forbidden-API / system-tampering scan
+----------------------------------------
+Scanned 41 files under windows/app, core, platform, qml, resources for
+SHAppBarMessage/ABM_*, SetWindowsHookEx, RegisterHotKey, Shell_TrayWnd,
+Progman/WorkerW, explorer, AutoHide, watchdog, recovery.json, reg add/HKEY_.
+Only hits: windows/platform/windows/WindowStyle.cpp (SetWindowLongPtrW and
+SetWindowPos used by the existing P1 overlay style). No AppBar work-area
+reservation, no taskbar/Explorer manipulation, no global hooks or hotkeys.
+Output: forbidden-api-scan.txt
+
+7. Visual evidence
+------------------
+top.png / bottom.png                 clean-desktop 1920x1080 screenshots
+top-bar.png / bottom-bar.png         native-resolution bar strips
+transition.gif / transition.mp4      animated Scrolling -> Stacking -> Scrolling
+transition-frames-top-to-bottom.png  6 labelled frames with timestamps
+transition-frames-bottom-to-top.png  6 labelled frames with timestamps
+compare-top-full.png                 original demo vs port, full frame
+compare-bottom-full.png              original demo vs port, full frame
+compare-top-bars.png / compare-bottom-bars.png   original 3x demo strip vs port
+
+Honesty notes
+-------------
+- The Scrolling/Stacking switch is a TEMPORARY simulated internal state with a
+  clearly labelled UI test toggle; there is no Hyprland, no real window manager
+  and no workspace/task integration behind it.
+- Workspaces, active-window title, tasks and status icons show static sample
+  data; tray is hidden; only the layout toggle and the power/exit button are
+  interactive. Wi-Fi/audio/Bluetooth/notifications/power menu are not
+  implemented.
+- The panel is overlay-only: it never reserves the Windows work area
+  (reserveWorkArea=false) and may cover maximized windows at the top edge.

@@ -1,0 +1,7 @@
+﻿P1.2 Hyprstack bar port (15.12.2026) — scan pattern: SHAppBarMessage|ABM_|SetWindowsHookEx|RegisterHotKey|Shell_TrayWnd|Progman|WorkerW|explorer|AutoHide|Watchdog|watchdog|SetWindowLongPtr|SetWindowPos|ShowWindow|SetForegroundWindow|ShellExecute|CreateProcess|WinExec|recovery\.json|reg add|HKEY_
+Files scanned: 41 under windows\app, windows\core, windows\platform, windows\qml, windows\resources
+Hits:
+windows\platform\windows\WindowStyle.cpp:50: const LONG_PTR previous = SetWindowLongPtrW(hwnd, GWL_EXSTYLE, newStyle);
+windows\platform\windows\WindowStyle.cpp:52: return fail(QStringLiteral("SetWindowLongPtrW(GWL_EXSTYLE) failed with error %1")
+windows\platform\windows\WindowStyle.cpp:59: if (!SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+windows\platform\windows\WindowStyle.cpp:62: return fail(QStringLiteral("SetWindowPos failed with error %1").arg(GetLastError()));

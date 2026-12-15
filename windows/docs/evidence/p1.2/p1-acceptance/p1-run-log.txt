@@ -1,0 +1,138 @@
+﻿2026-12-15 21:33:53.480 INFO [default] === Hyprora starting (log=C:/Users/hlepnik/AppData/Local/Hyprora/logs/prototype.log, logFileOpen=true) ===
+2026-12-15 21:33:53.480 INFO [default] [App] Hyprora 0.1.0 startup
+2026-12-15 21:33:53.480 INFO [default] [App] Qt runtime=6.12.1 builtWith=6.12.1
+2026-12-15 21:33:53.480 INFO [default] [App] OS=Windows 11 Version 25H2 kernel=10.0.26200 arch=x86_64
+2026-12-15 21:33:53.480 INFO [default] [App] env QT_SCALE_FACTOR=<unset>
+2026-12-15 21:33:53.480 INFO [default] [App] env QT_SCREEN_SCALE_FACTORS=<unset>
+2026-12-15 21:33:53.480 INFO [default] [App] env QT_ENABLE_HIGHDPI_SCALING=<unset>
+2026-12-15 21:33:53.480 INFO [default] [App] env QT_SCALE_FACTOR_ROUNDING_POLICY=<unset>
+2026-12-15 21:33:53.503 INFO [default] [App] font loaded resource=:/fonts/GoogleSansFlex.ttf expected=Google Sans Flex match=true
+2026-12-15 21:33:53.534 INFO [default] [App] font loaded resource=:/fonts/MaterialSymbolsRounded.ttf expected=Material Symbols Rounded match=true
+2026-12-15 21:33:53.555 INFO [default] [PanelManager] started, monitorMode=all
+2026-12-15 21:33:53.555 INFO [default] [PanelManager] screens=1
+2026-12-15 21:33:53.555 INFO [default] [PanelManager] screen name="VG259QMR5A" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true
+2026-12-15 21:33:53.701 INFO [default] [PanelWindow] geometry reason="heightLogical changed" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:33:53.727 INFO [default] [PanelManager] created panel for screen name="VG259QMR5A" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true (panelCount=1)
+2026-12-15 21:33:53.727 INFO [default] [PanelWindow] geometry reason="prepare" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:33:53.728 INFO [default] [PanelWindow] native style reason="prepare" hwndStyles ex=0x8080088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60) reserveWorkArea=false
+2026-12-15 21:33:53.728 INFO [default] [PanelWindow] geometry reason="show" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:33:53.728 INFO [default] [PanelWindow] native style reason="show" hwndStyles ex=0x8080088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60) reserveWorkArea=false
+2026-12-15 21:33:53.729 INFO [default] [PanelManager] sync done mode=all screens=1 panels=1
+2026-12-15 21:33:53.729 INFO [default] [App] ready, visible panels=1
+2026-12-15 21:33:53.729 INFO [default] [App] panel check hwndStyles ex=0x8080088 style=0x96000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60)
+2026-12-15 21:33:58.215 INFO [default] [App] quit requested from panel
+2026-12-15 21:33:58.217 INFO [default] [App] shutdown: closing panels
+2026-12-15 21:33:58.217 INFO [default] [PanelManager] shutdown, closing 1 panel(s)
+2026-12-15 21:33:58.217 INFO [default] [PanelManager] destroying panel for screen VG259QMR5A (remaining=0)
+2026-12-15 21:33:58.237 INFO [default] [App] shutdown complete
+2026-12-15 21:33:58.237 INFO [default] [main] event loop exited with code 0
+2026-12-15 21:33:58.239 INFO [default] === Hyprora exited (code=0) ===
+2026-12-15 21:33:58.472 INFO [default] === Hyprora starting (log=C:/Users/hlepnik/AppData/Local/Hyprora/logs/prototype.log, logFileOpen=true) ===
+2026-12-15 21:33:58.472 INFO [default] [App] Hyprora 0.1.0 startup
+2026-12-15 21:33:58.472 INFO [default] [App] Qt runtime=6.12.1 builtWith=6.12.1
+2026-12-15 21:33:58.472 INFO [default] [App] OS=Windows 11 Version 25H2 kernel=10.0.26200 arch=x86_64
+2026-12-15 21:33:58.472 INFO [default] [App] env QT_SCALE_FACTOR=<unset>
+2026-12-15 21:33:58.472 INFO [default] [App] env QT_SCREEN_SCALE_FACTORS=<unset>
+2026-12-15 21:33:58.472 INFO [default] [App] env QT_ENABLE_HIGHDPI_SCALING=<unset>
+2026-12-15 21:33:58.472 INFO [default] [App] env QT_SCALE_FACTOR_ROUNDING_POLICY=<unset>
+2026-12-15 21:33:58.497 INFO [default] [App] font loaded resource=:/fonts/GoogleSansFlex.ttf expected=Google Sans Flex match=true
+2026-12-15 21:33:58.529 INFO [default] [App] font loaded resource=:/fonts/MaterialSymbolsRounded.ttf expected=Material Symbols Rounded match=true
+2026-12-15 21:33:58.552 INFO [default] [PanelManager] started, monitorMode=all
+2026-12-15 21:33:58.552 INFO [default] [PanelManager] screens=1
+2026-12-15 21:33:58.552 INFO [default] [PanelManager] screen name="VG259QMR5A" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true
+2026-12-15 21:33:58.701 INFO [default] [PanelWindow] geometry reason="heightLogical changed" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:33:58.725 INFO [default] [PanelManager] created panel for screen name="VG259QMR5A" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true (panelCount=1)
+2026-12-15 21:33:58.725 INFO [default] [PanelWindow] geometry reason="prepare" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:33:58.726 INFO [default] [PanelWindow] native style reason="prepare" hwndStyles ex=0x8080088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60) reserveWorkArea=false
+2026-12-15 21:33:58.726 INFO [default] [PanelWindow] geometry reason="show" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:33:58.726 INFO [default] [PanelWindow] native style reason="show" hwndStyles ex=0x8080088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60) reserveWorkArea=false
+2026-12-15 21:33:58.726 INFO [default] [PanelManager] sync done mode=all screens=1 panels=1
+2026-12-15 21:33:58.727 INFO [default] [App] ready, visible panels=1
+2026-12-15 21:33:58.727 INFO [default] [App] panel check hwndStyles ex=0x8080088 style=0x96000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60)
+2026-12-15 21:33:59.800 INFO [default] [App] quit requested from panel
+2026-12-15 21:33:59.802 INFO [default] [App] shutdown: closing panels
+2026-12-15 21:33:59.802 INFO [default] [PanelManager] shutdown, closing 1 panel(s)
+2026-12-15 21:33:59.802 INFO [default] [PanelManager] destroying panel for screen VG259QMR5A (remaining=0)
+2026-12-15 21:33:59.821 INFO [default] [App] shutdown complete
+2026-12-15 21:33:59.821 INFO [default] [main] event loop exited with code 0
+2026-12-15 21:33:59.823 INFO [default] === Hyprora exited (code=0) ===
+2026-12-15 21:33:59.891 INFO [default] === Hyprora starting (log=C:/Users/hlepnik/AppData/Local/Hyprora/logs/prototype.log, logFileOpen=true) ===
+2026-12-15 21:33:59.891 INFO [default] [App] Hyprora 0.1.0 startup
+2026-12-15 21:33:59.891 INFO [default] [App] Qt runtime=6.12.1 builtWith=6.12.1
+2026-12-15 21:33:59.891 INFO [default] [App] OS=Windows 11 Version 25H2 kernel=10.0.26200 arch=x86_64
+2026-12-15 21:33:59.891 INFO [default] [App] env QT_SCALE_FACTOR=<unset>
+2026-12-15 21:33:59.891 INFO [default] [App] env QT_SCREEN_SCALE_FACTORS=<unset>
+2026-12-15 21:33:59.891 INFO [default] [App] env QT_ENABLE_HIGHDPI_SCALING=<unset>
+2026-12-15 21:33:59.891 INFO [default] [App] env QT_SCALE_FACTOR_ROUNDING_POLICY=<unset>
+2026-12-15 21:33:59.915 INFO [default] [App] font loaded resource=:/fonts/GoogleSansFlex.ttf expected=Google Sans Flex match=true
+2026-12-15 21:33:59.945 INFO [default] [App] font loaded resource=:/fonts/MaterialSymbolsRounded.ttf expected=Material Symbols Rounded match=true
+2026-12-15 21:33:59.967 INFO [default] [PanelManager] started, monitorMode=all
+2026-12-15 21:33:59.967 INFO [default] [PanelManager] screens=1
+2026-12-15 21:33:59.967 INFO [default] [PanelManager] screen name="VG259QMR5A" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true
+2026-12-15 21:34:00.114 INFO [default] [PanelWindow] geometry reason="heightLogical changed" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:34:00.139 INFO [default] [PanelManager] created panel for screen name="VG259QMR5A" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true (panelCount=1)
+2026-12-15 21:34:00.139 INFO [default] [PanelWindow] geometry reason="prepare" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:34:00.140 INFO [default] [PanelWindow] native style reason="prepare" hwndStyles ex=0x8080088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60) reserveWorkArea=false
+2026-12-15 21:34:00.140 INFO [default] [PanelWindow] geometry reason="show" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:34:00.140 INFO [default] [PanelWindow] native style reason="show" hwndStyles ex=0x8080088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60) reserveWorkArea=false
+2026-12-15 21:34:00.141 INFO [default] [PanelManager] sync done mode=all screens=1 panels=1
+2026-12-15 21:34:00.141 INFO [default] [App] ready, visible panels=1
+2026-12-15 21:34:00.141 INFO [default] [App] panel check hwndStyles ex=0x8080088 style=0x96000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60)
+2026-12-15 21:34:12.729 INFO [default] [App] quit requested from panel
+2026-12-15 21:34:12.731 INFO [default] [App] shutdown: closing panels
+2026-12-15 21:34:12.731 INFO [default] [PanelManager] shutdown, closing 1 panel(s)
+2026-12-15 21:34:12.731 INFO [default] [PanelManager] destroying panel for screen VG259QMR5A (remaining=0)
+2026-12-15 21:34:12.753 INFO [default] [App] shutdown complete
+2026-12-15 21:34:12.753 INFO [default] [main] event loop exited with code 0
+2026-12-15 21:34:12.755 INFO [default] === Hyprora exited (code=0) ===
+2026-12-15 21:34:12.918 INFO [default] === Hyprora starting (log=C:/Users/hlepnik/AppData/Local/Hyprora/logs/prototype.log, logFileOpen=true) ===
+2026-12-15 21:34:12.918 INFO [default] [App] Hyprora 0.1.0 startup
+2026-12-15 21:34:12.918 INFO [default] [App] Qt runtime=6.12.1 builtWith=6.12.1
+2026-12-15 21:34:12.918 INFO [default] [App] OS=Windows 11 Version 25H2 kernel=10.0.26200 arch=x86_64
+2026-12-15 21:34:12.918 INFO [default] [App] env QT_SCALE_FACTOR=<unset>
+2026-12-15 21:34:12.918 INFO [default] [App] env QT_SCREEN_SCALE_FACTORS=<unset>
+2026-12-15 21:34:12.918 INFO [default] [App] env QT_ENABLE_HIGHDPI_SCALING=<unset>
+2026-12-15 21:34:12.918 INFO [default] [App] env QT_SCALE_FACTOR_ROUNDING_POLICY=<unset>
+2026-12-15 21:34:12.942 INFO [default] [App] font loaded resource=:/fonts/GoogleSansFlex.ttf expected=Google Sans Flex match=true
+2026-12-15 21:34:12.973 INFO [default] [App] font loaded resource=:/fonts/MaterialSymbolsRounded.ttf expected=Material Symbols Rounded match=true
+2026-12-15 21:34:12.995 INFO [default] [PanelManager] started, monitorMode=all
+2026-12-15 21:34:12.995 INFO [default] [PanelManager] screens=1
+2026-12-15 21:34:12.995 INFO [default] [PanelManager] screen name="VG259QMR5A" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true
+2026-12-15 21:34:13.140 INFO [default] [PanelWindow] geometry reason="heightLogical changed" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:34:13.168 INFO [default] [PanelManager] created panel for screen name="VG259QMR5A" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true (panelCount=1)
+2026-12-15 21:34:13.168 INFO [default] [PanelWindow] geometry reason="prepare" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:34:13.168 INFO [default] [PanelWindow] native style reason="prepare" hwndStyles ex=0x8080088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60) reserveWorkArea=false
+2026-12-15 21:34:13.168 INFO [default] [PanelWindow] geometry reason="show" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:34:13.168 INFO [default] [PanelWindow] native style reason="show" hwndStyles ex=0x8080088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60) reserveWorkArea=false
+2026-12-15 21:34:13.169 INFO [default] [PanelManager] sync done mode=all screens=1 panels=1
+2026-12-15 21:34:13.169 INFO [default] [App] ready, visible panels=1
+2026-12-15 21:34:13.169 INFO [default] [App] panel check hwndStyles ex=0x8080088 style=0x96000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60)
+2026-12-15 21:34:14.955 INFO [default] === Hyprora starting (log=C:/Users/hlepnik/AppData/Local/Hyprora/logs/prototype.log, logFileOpen=true) ===
+2026-12-15 21:34:14.956 INFO [default] [App] Hyprora 0.1.0 startup
+2026-12-15 21:34:14.956 INFO [default] [App] Qt runtime=6.12.1 builtWith=6.12.1
+2026-12-15 21:34:14.956 INFO [default] [App] OS=Windows 11 Version 25H2 kernel=10.0.26200 arch=x86_64
+2026-12-15 21:34:14.956 INFO [default] [App] env QT_SCALE_FACTOR=<unset>
+2026-12-15 21:34:14.956 INFO [default] [App] env QT_SCREEN_SCALE_FACTORS=<unset>
+2026-12-15 21:34:14.956 INFO [default] [App] env QT_ENABLE_HIGHDPI_SCALING=<unset>
+2026-12-15 21:34:14.956 INFO [default] [App] env QT_SCALE_FACTOR_ROUNDING_POLICY=<unset>
+2026-12-15 21:34:14.980 INFO [default] [App] font loaded resource=:/fonts/GoogleSansFlex.ttf expected=Google Sans Flex match=true
+2026-12-15 21:34:15.010 INFO [default] [App] font loaded resource=:/fonts/MaterialSymbolsRounded.ttf expected=Material Symbols Rounded match=true
+2026-12-15 21:34:15.030 INFO [default] [PanelManager] started, monitorMode=all
+2026-12-15 21:34:15.030 INFO [default] [PanelManager] screens=1
+2026-12-15 21:34:15.030 INFO [default] [PanelManager] screen name="VG259QMR5A" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true
+2026-12-15 21:34:15.179 INFO [default] [PanelWindow] geometry reason="heightLogical changed" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:34:15.204 INFO [default] [PanelManager] created panel for screen name="VG259QMR5A" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true (panelCount=1)
+2026-12-15 21:34:15.205 INFO [default] [PanelWindow] geometry reason="prepare" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:34:15.205 INFO [default] [PanelWindow] native style reason="prepare" hwndStyles ex=0x8080088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60) reserveWorkArea=false
+2026-12-15 21:34:15.205 INFO [default] [PanelWindow] geometry reason="show" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x60) actualLogical=(0,0 1920x60) physical=(0,0 1920x60) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.000 effectiveHeight=60
+2026-12-15 21:34:15.205 INFO [default] [PanelWindow] native style reason="show" hwndStyles ex=0x8080088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60) reserveWorkArea=false
+2026-12-15 21:34:15.206 INFO [default] [PanelManager] sync done mode=all screens=1 panels=1
+2026-12-15 21:34:15.206 INFO [default] [App] ready, visible panels=1
+2026-12-15 21:34:15.206 INFO [default] [App] panel check hwndStyles ex=0x8080088 style=0x96000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x60)
+2026-12-15 21:34:16.174 INFO [default] [App] quit requested from panel
+2026-12-15 21:34:16.176 INFO [default] [App] shutdown: closing panels
+2026-12-15 21:34:16.176 INFO [default] [PanelManager] shutdown, closing 1 panel(s)
+2026-12-15 21:34:16.176 INFO [default] [PanelManager] destroying panel for screen VG259QMR5A (remaining=0)
+2026-12-15 21:34:16.194 INFO [default] [App] shutdown complete
+2026-12-15 21:34:16.194 INFO [default] [main] event loop exited with code 0
+2026-12-15 21:34:16.197 INFO [default] === Hyprora exited (code=0) ===

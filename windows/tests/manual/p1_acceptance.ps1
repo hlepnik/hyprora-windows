@@ -342,7 +342,8 @@ try {
     Emit ("Run A panels: count={0} details={1}" -f $panels.Count, (($panels | ConvertTo-Json -Compress -Depth 4)))
     if ($panels.Count -eq 1) { Result 'P1-GEO-COUNT' 'PASS' "one visible panel window for PID $($p.Id)" } else { Result 'P1-GEO-COUNT' 'FAIL' "expected 1 visible panel window, got $($panels.Count)" }
     $panel = $panels | Select-Object -First 1
-    if ($panel -and $panel.Left -eq 0 -and $panel.Top -eq 0 -and $panel.Width -eq 1920 -and $panel.Height -eq 40) { Result 'P1-GEO-RECT' 'PASS' "GetWindowRect=(0,0 1920x40) equals availableGeometry x/y/width + heightLogical 40 at DPR 1.0" } else { Result 'P1-GEO-RECT' 'FAIL' "rect=$($panel.Rect)" }
+    # P1.2: the top (Scrolling) bar is 60 DIP high (innerWidth 40 + BarWrapper padding 10 * 2).
+    if ($panel -and $panel.Left -eq 0 -and $panel.Top -eq 0 -and $panel.Width -eq 1920 -and $panel.Height -eq 60) { Result 'P1-GEO-RECT' 'PASS' "GetWindowRect=(0,0 1920x60) equals availableGeometry x/y/width + heightLogical 60 (top Scrolling bar) at DPR 1.0" } else { Result 'P1-GEO-RECT' 'FAIL' "rect=$($panel.Rect)" }
     if ($panel -and $panel.ToolWindow -and $panel.TopMost -and $panel.NoActivate -and -not $panel.AppWindow -and -not $panel.Caption -and -not $panel.ThickFrame -and $panel.Popup) { Result 'P1-STYLES' 'PASS' "external GetWindowLongPtr: ExStyle=$($panel.ExStyle) Style=$($panel.Style) tool=$($panel.ToolWindow) topmost=$($panel.TopMost) noactivate=$($panel.NoActivate) appWindow=$($panel.AppWindow) caption=$($panel.Caption) thickFrame=$($panel.ThickFrame) popup=$($panel.Popup)" } else { Result 'P1-STYLES' 'FAIL' "panel=$($panels | ConvertTo-Json -Compress)" }
     if ($panel -and $panel.Awareness -eq 2 -and $panel.Dpi -eq 96) { Result 'P1-DPI-100' 'PASS' "GetDpiForWindow=$($panel.Dpi) awareness=PER_MONITOR_AWARE(2) context=$($panel.DpiAwarenessContext) DPR=1.0" } else { Result 'P1-DPI-100' 'FAIL' "dpi=$($panel.Dpi) awareness=$($panel.Awareness)" }
 

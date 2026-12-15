@@ -1,0 +1,24 @@
+﻿=== Hyprora P1.2 transition acceptance run 2026-12-15 21:33:38 ===
+Baseline: WorkArea=(0,0 1920x1032) TrayHwnd=131534 TrayVisible=True TrayRect=(0,1032 1920x48) ExplorerPID=28492 ExplorerStart=20:53:07.236
+[PASS] P1.2-TOP-WINDOW - visible panels=1 rect=(0,0 1920x60)
+[PASS] P1.2-TOP-DPI - GetDpiForWindow=96 awareness=2 (PER_MONITOR_AWARE)
+[PASS] P1.2-TOP-STYLES - ExStyle=0x8080088 Style=0x96000000 tool=True topmost=True noactivate=True
+[PASS] P1.2-TOP-WORKAREA - WorkArea=(0,0 1920x1032) Tray=(0,1032 1920x48) visible=True ExplorerPID=28492
+Screenshot saved: top-1920x1080.png
+[PASS] P1.2-BOTTOM-WINDOW - after toggle rect=(0,992 1920x40) (available height 1032 - 40 = 992 on the taskbar edge overlay)
+[PASS] P1.2-BOTTOM-DPI - GetDpiForWindow=96 awareness=2
+[PASS] P1.2-BOTTOM-WORKAREA - WorkArea=(0,0 1920x1032) (unchanged) Tray=(0,1032 1920x48) visible=True ExplorerPID=28492
+Screenshot saved: bottom-1920x1080.png
+[PASS] P1.2-TRANSITION-GEOMETRY - geometry samples=130, intermediate window rects=119, final requested=0,992 1920x40, every sample avail=(0,0 1920x1032) dpr=1.00
+  top->bottom samples: p=0.035 req=0,34 1920x59 | p=0.479 req=0,470 1920x50 | p=0.763 req=0,753 1920x45 | p=0.917 req=0,908 1920x42 | p=0.984 req=0,976 1920x40
+[PASS] P1.2-LOG-CLEAN - WARN/CRIT/FATAL lines since launch=0
+  top->bottom first: 2026-12-15 21:33:40.877 INFO [default] [PanelWindow] geometry reason="stackingProgress changed" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,34 1920x59) actualLogical=(0,34 1920x59) physical=(0,34 1920x59) dpr=1.00 heightLogical=60 dpi=96 stackProgress=0.035 effectiveHeight=59
+  top->bottom last:  2026-12-15 21:33:41.287 INFO [default] [PanelWindow] geometry reason="stackingProgress changed" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,992 1920x40) actualLogical=(0,992 1920x40) physical=(0,992 1920x40) dpr=1.00 heightLogical=60 dpi=96 stackProgress=1.000 effectiveHeight=40
+[PASS] P1.2-RETURN-TOP-WINDOW - after reverse toggle rect=(0,0 1920x60)
+[PASS] P1.2-RETURN-WORKAREA - WorkArea=(0,0 1920x1032) Tray=(0,1032 1920x48) ExplorerPID=28492
+Screenshot saved: returned-top-1920x1080.png
+[PASS] P1.2-TRANSITION-REVERSE - reverse geometry samples=130, intermediate window rects=119, final requested=0,0 1920x60
+  bottom->top samples: p=0.958 req=0,949 1920x41 | p=0.517 req=0,507 1920x50 | p=0.235 req=0,229 1920x55 | p=0.081 req=0,79 1920x58 | p=0.016 req=0,15 1920x60
+[PASS] P1.2-EXIT - exit click -> exited=True code=0 remaining Hyprora processes=0
+[PASS] P1.2-EXIT-WORKAREA - WorkArea=(0,0 1920x1032) Tray=(0,1032 1920x48) ExplorerPID=28492 unchanged after exit
+=== P1.2 SUMMARY: pass=14 fail=0 ===

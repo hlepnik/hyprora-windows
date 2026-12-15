@@ -1,0 +1,599 @@
+﻿qmllint.exe : Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:25:28: Unqu
+alified access [unqualified]
+At line:1 char:141
++ ... e }; $raw = & 'C:\Qt\6.12.1\msvc2022_64\bin\qmllint.exe' -I windows\q ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: C:/Use...s [unqualified]:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    property real uiScale: Theme.barScale
+                           ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:26:35: Unqualified access
+ [unqualified]
+    property color surfaceColour: Theme.surface
+                                  ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:42:75: Unqualified access
+ [unqualified]
+    readonly property int hPadding: stacking ? Math.round(12 * uiScale) : Theme.barHPaddingTop
+                                                                          ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:43:37: Unqualified access
+ [unqualified]
+    readonly property real spacing: Theme.barSpacing
+                                    ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:77:30: Member "entryId" n
+ot found on type "QQuickItem" [missing-property]
+            if (item && item.entryId && item.visible)
+                             ^^^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:132:58: Member "implicitW
+idth" not found on type "QObject" [missing-property]
+                implicitWidth: loader.item ? loader.item.implicitWidth : 0
+                                                         ^^^^^^^^^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:133:59: Member "implicitH
+eight" not found on type "QObject" [missing-property]
+                implicitHeight: loader.item ? loader.item.implicitHeight : 0
+                                                          ^^^^^^^^^^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:127:50: Unqualified acces
+s [unqualified]
+                Layout.leftMargin: index === 0 ? root.hPadding : 0
+                                                 ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:128:47: Unqualified acces
+s [unqualified]
+                Layout.rightMargin: index === repeater.count - 1 ? root.hPadding : 0
+                                              ^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:128:68: Unqualified acces
+s [unqualified]
+                Layout.rightMargin: index === repeater.count - 1 ? root.hPadding : 0
+                                                                   ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:142:45: Unqualified acces
+s [unqualified]
+                        case "logo": return logoComponent;
+                                            ^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:143:51: Unqualified acces
+s [unqualified]
+                        case "workspaces": return workspacesComponent;
+                                                  ^^^^^^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:144:47: Unqualified acces
+s [unqualified]
+                        case "spacer": return spacerComponent;
+                                              ^^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:145:45: Unqualified acces
+s [unqualified]
+                        case "tray": return trayComponent;
+                                            ^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:146:46: Unqualified acces
+s [unqualified]
+                        case "clock": return clockComponent;
+                                             ^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:147:52: Unqualified acces
+s [unqualified]
+                        case "statusIcons": return statusComponent;
+                                                   ^^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:148:54: Unqualified acces
+s [unqualified]
+                        case "notifications": return notificationsComponent;
+                                                     ^^^^^^^^^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:149:46: Unqualified acces
+s [unqualified]
+                        case "power": return powerComponent;
+                                             ^^^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:189:23: Unqualified acces
+s [unqualified]
+            stacking: root.stacking
+                      ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:196:26: Unqualified acces
+s [unqualified]
+            sidebarOpen: root.sidebarOpen
+                         ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:197:26: Unqualified acces
+s [unqualified]
+            unreadCount: root.unreadCount
+                         ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:204:24: Unqualified acces
+s [unqualified]
+            onClicked: root.powerClicked()
+                       ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:261:26: Unqualified acces
+s [unqualified]
+        color: hovered ? Theme.surfaceContainerHigh : Theme.alpha(Theme.surfaceContainerHigh, 0.82)
+                         ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:261:55: Unqualified acces
+s [unqualified]
+        color: hovered ? Theme.surfaceContainerHigh : Theme.alpha(Theme.surfaceContainerHigh, 0.82)
+                                                      ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:261:67: Unqualified acces
+s [unqualified]
+        color: hovered ? Theme.surfaceContainerHigh : Theme.alpha(Theme.surfaceContainerHigh, 0.82)
+                                                                  ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:263:23: Unqualified acces
+s [unqualified]
+        border.color: Theme.alpha(Theme.outlineVariant, 0.85)
+                      ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:263:35: Unqualified acces
+s [unqualified]
+        border.color: Theme.alpha(Theme.outlineVariant, 0.85)
+                                  ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBar.qml:278:20: Unqualified acces
+s [unqualified]
+            color: Theme.textVariant
+                   ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarActiveWindow.qml:15:30: Unqual
+ified access [unqualified]
+    property real barHeight: Theme.barTopHeight
+                             ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarActiveWindow.qml:33:16: Unqual
+ified access [unqualified]
+        color: Theme.primary
+               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarActiveWindow.qml:41:22: Unqual
+ified access [unqualified]
+        font.family: Theme.textFamily
+                     ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarActiveWindow.qml:56:16: Unqual
+ified access [unqualified]
+        color: Theme.primary
+               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarClock.qml:20:21: Unqualified a
+ccess [unqualified]
+    implicitHeight: Theme.barInnerWidth
+                    ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarClock.qml:41:20: Unqualified a
+ccess [unqualified]
+            color: Theme.tertiary
+                   ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarClock.qml:55:20: Unqualified a
+ccess [unqualified]
+            color: Theme.tertiary
+                   ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarIcon.qml:19:12: Unqualified ac
+cess [unqualified]
+    color: Theme.text
+           ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarIcon.qml:26:18: Unqualified ac
+cess [unqualified]
+    font.family: Theme.iconFamily
+                 ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarIcon.qml:38:23: Unqualified ac
+cess [unqualified]
+            duration: Theme.durationSlowEffects
+                      ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarIcon.qml:40:33: Unqualified ac
+cess [unqualified]
+            easing.bezierCurve: Theme.curveSlowEffects
+                                ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarLogo.qml:17:5: HyprLogo was no
+t found. Did you add all imports and dependencies? [import]
+    HyprLogo {
+    ^^^^^^^^
+Info: Did you mean "HyprBarLogo"?
+Suggested change:
+    HyprBarLogo {
+    ^^^^^^^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarLogo.qml:18:9: unknown grouped
+ property scope anchors. [unqualified]
+        anchors.centerIn: parent
+        ^^^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarLogo.qml:18:9: Type anchors is
+ used but it is not resolved [unresolved-type]
+        anchors.centerIn: parent
+        ^^^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarLogo.qml:20:17: Unqualified ac
+cess [unqualified]
+        height: width
+                ^^^^^
+Info: width is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+Suggested change:
+        height: root.width
+                ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarLogo.qml:21:20: Unqualified ac
+cess [unqualified]
+        topColour: Theme.primary
+                   ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarLogo.qml:22:23: Unqualified ac
+cess [unqualified]
+        bottomColour: Theme.text
+                      ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarLogo.qml:18:27: Unqualified ac
+cess [unqualified]
+        anchors.centerIn: parent
+                          ^^^^^^
+Info: parent is a member of a parent element.
+      You can qualify the access with its id to avoid this warning.
+
+Suggested change:
+        anchors.centerIn: root.parent
+                          ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarNotificationButton.qml:34:21: 
+Unqualified access [unqualified]
+        stateColor: Theme.text
+                    ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarNotificationButton.qml:43:30: 
+Unqualified access [unqualified]
+        color: root.active ? Theme.primary : Theme.secondary
+                             ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarNotificationButton.qml:43:46: 
+Unqualified access [unqualified]
+        color: root.active ? Theme.primary : Theme.secondary
+                                             ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarPowerButton.qml:30:21: Unquali
+fied access [unqualified]
+        stateColor: Theme.text
+                    ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarPowerButton.qml:40:16: Unquali
+fied access [unqualified]
+        color: Theme.error
+               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStateLayer.qml:18:32: Unqualif
+ied access [unqualified]
+    property color stateColor: Theme.text
+                               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStateLayer.qml:76:27: Unqualif
+ied access [unqualified]
+                duration: Theme.durationDefaultEffects
+                          ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStateLayer.qml:78:37: Unqualif
+ied access [unqualified]
+                easing.bezierCurve: Theme.curveDefaultEffects
+                                    ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStateLayer.qml:175:23: Unquali
+fied access [unqualified]
+            duration: Theme.durationSlowEffects * 2
+                      ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStateLayer.qml:177:33: Unquali
+fied access [unqualified]
+            easing.bezierCurve: Theme.curveStandard
+                                ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStateLayer.qml:183:23: Unquali
+fied access [unqualified]
+            duration: Theme.durationSlowEffects
+                      ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStateLayer.qml:185:33: Unquali
+fied access [unqualified]
+            easing.bezierCurve: Theme.curveSlowEffects
+                                ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStatusEntry.qml:20:28: Unquali
+fied access [unqualified]
+    property color colour: Theme.secondary
+                           ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStatusEntry.qml:45:45: Unquali
+fied access [unqualified]
+        font.family: root.kind === "icon" ? Theme.iconFamily : Theme.monoFamily
+                                            ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStatusEntry.qml:45:64: Unquali
+fied access [unqualified]
+        font.family: root.kind === "icon" ? Theme.iconFamily : Theme.monoFamily
+                                                               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStatusIcons.qml:21:28: Unquali
+fied access [unqualified]
+    property color colour: Theme.secondary
+                           ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStatusIcons.qml:35:21: Unquali
+fied access [unqualified]
+    implicitHeight: Theme.barInnerWidth
+                    ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStatusIcons.qml:44:64: Unquali
+fied access [unqualified]
+        height: Math.max(0, root.height - (root.stacking ? 2 * Theme.barScale * 2 : 0))
+                                                               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStatusIcons.qml:47:16: Unquali
+fied access [unqualified]
+        color: Theme.surfaceContainer
+               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStatusIcons.qml:62:46: Unquali
+fied access [unqualified]
+                readonly property var entry: root.entries[index]
+                                             ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStatusIcons.qml:69:25: Unquali
+fied access [unqualified]
+                colour: root.colour
+                        ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarStatusIcons.qml:72:33: Unquali
+fied access [unqualified]
+                last: index === root.entries.length - 1
+                                ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:26:71: Unqualified a
+ccess [unqualified]
+        && (maxWidth - 8 - (groupCount - 1) * 4) / groupCount < 100 * Theme.barScale
+                                                                      ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:27:71: Unqualified a
+ccess [unqualified]
+    readonly property real buttonHeight: Math.max(0, height - 8 - 4 * Theme.barScale)
+                                                                      ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:30:16: Unqualified a
+ccess [unqualified]
+        ? 40 * Theme.barScale
+               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:31:26: Unqualified a
+ccess [unqualified]
+        : Math.min(210 * Theme.barScale,
+                         ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:32:35: Unqualified a
+ccess [unqualified]
+                   Math.max(100 * Theme.barScale,
+                                  ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:36:26: Unqualified a
+ccess [unqualified]
+    implicitHeight: 40 * Theme.barScale
+                         ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:46:64: Unqualified a
+ccess [unqualified]
+        height: Math.max(0, root.height - (root.stacking ? 2 * Theme.barScale * 2 : 0))
+                                                               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:49:16: Unqualified a
+ccess [unqualified]
+        color: Theme.surfaceContainer
+               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:72:20: Unqualified a
+ccess [unqualified]
+            color: Theme.primary
+                   ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:100:27: Unqualified 
+access [unqualified]
+                        ? Theme.alpha(tile.emphasized ? Theme.textOnPrimary : Theme.text, 0.12)
+                          ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:100:57: Unqualified 
+access [unqualified]
+                        ? Theme.alpha(tile.emphasized ? Theme.textOnPrimary : Theme.text, 0.12)
+                                                        ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:100:79: Unqualified 
+access [unqualified]
+                        ? Theme.alpha(tile.emphasized ? Theme.textOnPrimary : Theme.text, 0.12)
+                                                                              ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:109:72: Unqualified 
+access [unqualified]
+                    x: root.compact ? (parent.width - width) / 2 : 9 * Theme.barScale
+                                                                       ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:111:33: Unqualified 
+access [unqualified]
+                    width: 20 * Theme.barScale
+                                ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:114:46: Unqualified 
+access [unqualified]
+                    color: tile.emphasized ? Theme.textOnPrimary : Theme.text
+                                             ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:114:68: Unqualified 
+access [unqualified]
+                    color: tile.emphasized ? Theme.textOnPrimary : Theme.text
+                                                                   ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:127:46: Unqualified 
+access [unqualified]
+                    color: tile.emphasized ? Theme.textOnPrimary : Theme.text
+                                             ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:127:68: Unqualified 
+access [unqualified]
+                    color: tile.emphasized ? Theme.textOnPrimary : Theme.text
+                                                                   ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:120:46: Unqualified 
+access [unqualified]
+                    anchors.leftMargin: 37 * Theme.barScale
+                                             ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:122:76: Unqualified 
+access [unqualified]
+                    anchors.rightMargin: (root.windowCount > 1 ? 39 : 9) * Theme.barScale
+                                                                           ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:137:68: Unqualified 
+access [unqualified]
+                    readonly property color ink: tile.emphasized ? Theme.textOnPrimary : Theme.textVariant
+                                                                   ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:137:90: Unqualified 
+access [unqualified]
+                    readonly property color ink: tile.emphasized ? Theme.textOnPrimary : Theme.textVariant
+                                                                                         ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:142:33: Unqualified 
+access [unqualified]
+                    width: 24 * Theme.barScale
+                                ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:143:34: Unqualified 
+access [unqualified]
+                    height: 20 * Theme.barScale
+                                 ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:140:47: Unqualified 
+access [unqualified]
+                    anchors.rightMargin: 10 * Theme.barScale
+                                              ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:153:33: Unqualified 
+access [unqualified]
+                            y: (multiplicity.count - index - 1) * 4
+                                ^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:154:41: Unqualified 
+access [unqualified]
+                            width: 15 * Theme.barScale
+                                        ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:155:42: Unqualified 
+access [unqualified]
+                            height: 12 * Theme.barScale
+                                         ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:156:41: Unqualified 
+access [unqualified]
+                            radius: 3 * Theme.barScale
+                                        ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:157:36: Unqualified 
+access [unqualified]
+                            color: tile.emphasized ? Theme.primary : Theme.surfaceContainer
+                                   ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:157:54: Unqualified 
+access [unqualified]
+                            color: tile.emphasized ? Theme.primary : Theme.surfaceContainer
+                                                     ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:157:70: Unqualified 
+access [unqualified]
+                            color: tile.emphasized ? Theme.primary : Theme.surfaceContainer
+                                                                     ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:159:43: Unqualified 
+access [unqualified]
+                            border.color: multiplicity.ink
+                                          ^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:166:45: Unqualified 
+access [unqualified]
+                                height: 1 * Theme.barScale
+                                            ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTasks.qml:167:40: Unqualified 
+access [unqualified]
+                                color: multiplicity.ink
+                                       ^^^^^^^^^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarText.qml:19:12: Unqualified ac
+cess [unqualified]
+    color: Theme.text
+           ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarText.qml:25:18: Unqualified ac
+cess [unqualified]
+    font.family: Theme.textFamily
+                 ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarText.qml:37:23: Unqualified ac
+cess [unqualified]
+            duration: Theme.durationSlowEffects
+                      ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarText.qml:39:33: Unqualified ac
+cess [unqualified]
+            easing.bezierCurve: Theme.curveSlowEffects
+                                ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarTray.qml:15:21: Unqualified ac
+cess [unqualified]
+    implicitHeight: Theme.barInnerWidth
+                    ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWorkspaces.qml:25:21: Unqualif
+ied access [unqualified]
+    implicitHeight: Theme.barInnerWidth
+                    ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWorkspaces.qml:33:16: Unqualif
+ied access [unqualified]
+        color: Theme.primary
+               ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWorkspaces.qml:46:59: Unqualif
+ied access [unqualified]
+                readonly property bool focused: index === root.focusedIndex
+                                                          ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWorkspaces.qml:48:24: Unqualif
+ied access [unqualified]
+                width: root.itemSize
+                       ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWorkspaces.qml:49:25: Unqualif
+ied access [unqualified]
+                height: root.itemSize
+                        ^^^^
+Info: Set "pragma ComponentBehavior: Bound" in order to use IDs from outer components in nested components.
+Suggested change:
+pragma ComponentBehavior: Bound
+// SPDX-License-Identifier: GPL-3.0-or-later
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWorkspaces.qml:56:28: Unqualif
+ied access [unqualified]
+                    color: Theme.textOnPrimary
+                           ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWrapper.qml:22:28: Unqualified
+ access [unqualified]
+    property real uiScale: Theme.barScale
+                           ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWrapper.qml:26:45: Unqualified
+ access [unqualified]
+    readonly property int padding: Math.max(Theme.spaceSmall, Math.round(10 * uiScale))
+                                            ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWrapper.qml:29:11: Unqualified
+ access [unqualified]
+        : Theme.barInnerWidth + padding * 2
+          ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWrapper.qml:40:23: Unqualified
+ access [unqualified]
+            duration: Theme.barStackingDuration
+                      ^^^^^
+Warning: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml/bar/HyprBarWrapper.qml:52:16: Unqualified
+ access [unqualified]
+        color: Theme.surface
+               ^^^^^
+

@@ -44,6 +44,21 @@ qt_add_qml_module(Hyprora
         qml/components/HyprStateLayer.qml
         qml/components/HyprIconButton.qml
         qml/components/HyprChip.qml
+        qml/bar/HyprBarText.qml
+        qml/bar/HyprBarIcon.qml
+        qml/bar/HyprBarStateLayer.qml
+        qml/bar/HyprBarLogo.qml
+        qml/bar/HyprBarWorkspaces.qml
+        qml/bar/HyprBarActiveWindow.qml
+        qml/bar/HyprBarClock.qml
+        qml/bar/HyprBarStatusEntry.qml
+        qml/bar/HyprBarStatusIcons.qml
+        qml/bar/HyprBarTray.qml
+        qml/bar/HyprBarNotificationButton.qml
+        qml/bar/HyprBarPowerButton.qml
+        qml/bar/HyprBarTasks.qml
+        qml/bar/HyprBar.qml
+        qml/bar/HyprBarWrapper.qml
         qml/panels/PanelSurface.qml
     SOURCES
         platform/windows/qml/PanelWindow.h
