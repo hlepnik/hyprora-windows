@@ -25,6 +25,10 @@ The proposed implementation direction is C++20 with Qt 6 and Qt Quick/QML, built
 
 - [Architecture](ARCHITECTURE.md) — proposed application layers and platform boundaries.
 - [Project structure](PROJECT_STRUCTURE.md) — planned layout for future Windows-specific code.
+- [Prototype plan](PROTOTYPE_PLAN.md) — P0–P4 prototype scope and P5 safety gate.
+- [Qt dependencies](QT_DEPENDENCIES.md) — proposed Qt modules, toolchain and platform dependencies.
+- [QML porting analysis](QML_PORTING_ANALYSIS.md) — upstream component inventory and porting order.
+- [Acceptance criteria](ACCEPTANCE_CRITERIA.md) — testable criteria for prototype acceptance.
 
 ## Next milestone
 
