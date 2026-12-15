@@ -148,6 +148,9 @@
 !/docs/media/vpn.gif
 !/docs/media/updates.png
 
+!/windows/
+!/windows/**
+
 # Generated files and machine-local overrides are never source files.
 **/.*
 !/.gitignore
