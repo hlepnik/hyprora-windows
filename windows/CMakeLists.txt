@@ -30,14 +30,49 @@ qt_add_executable(Hyprora WIN32
     resources/windows/app.rc
 )
 
+set_source_files_properties(qml/theme/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
 qt_add_qml_module(Hyprora
     URI Hyprora.Ui
     VERSION 1.0
     QML_FILES
+        qml/theme/Theme.qml
+        qml/components/HyprSurface.qml
+        qml/components/HyprText.qml
+        qml/components/HyprIcon.qml
+        qml/components/HyprLogo.qml
+        qml/components/HyprStateLayer.qml
+        qml/components/HyprIconButton.qml
+        qml/components/HyprChip.qml
         qml/panels/PanelSurface.qml
     SOURCES
         platform/windows/qml/PanelWindow.h
         platform/windows/qml/PanelWindow.cpp
+)
+
+# Fonts are reused read-only from the upstream Hyprstack assets in this
+# repository and embedded into the executable, so the panel looks like
+# Hyprstack without copying or modifying the original files.
+set(HYPRORA_FONT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../shell/assets")
+set(HYPRORA_GOOGLE_SANS_FLEX
+    "${HYPRORA_FONT_DIR}/google-sans-flex/GoogleSansFlex-VariableFont_GRAD,ROND,opsz,slnt,wdth,wght.ttf")
+set(HYPRORA_MATERIAL_SYMBOLS
+    "${HYPRORA_FONT_DIR}/material-symbols/MaterialSymbolsRounded.ttf")
+if(NOT EXISTS "${HYPRORA_GOOGLE_SANS_FLEX}")
+    message(FATAL_ERROR "Missing upstream font: ${HYPRORA_GOOGLE_SANS_FLEX}")
+endif()
+if(NOT EXISTS "${HYPRORA_MATERIAL_SYMBOLS}")
+    message(FATAL_ERROR "Missing upstream font: ${HYPRORA_MATERIAL_SYMBOLS}")
+endif()
+set_source_files_properties("${HYPRORA_GOOGLE_SANS_FLEX}" PROPERTIES
+    QT_RESOURCE_ALIAS "GoogleSansFlex.ttf")
+set_source_files_properties("${HYPRORA_MATERIAL_SYMBOLS}" PROPERTIES
+    QT_RESOURCE_ALIAS "MaterialSymbolsRounded.ttf")
+qt_add_resources(Hyprora "hyprora_fonts"
+    PREFIX "/fonts"
+    FILES
+        "${HYPRORA_GOOGLE_SANS_FLEX}"
+        "${HYPRORA_MATERIAL_SYMBOLS}"
 )
 
 target_include_directories(Hyprora PRIVATE

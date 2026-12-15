@@ -1,0 +1,43 @@
+﻿=== Hyprora P1 acceptance run 2026-12-15 19:33:03 ===
+Host: OS=Майкрософт Windows 11 Корпоративная 10.0.26200 build=26200; displays=Generic PnP Monitor x; IsAdmin=False
+Baseline: WorkArea=(0,0 1920x1032) TrayHwnd=65808 TrayVisible=True TrayRect=(0,1032 1920x48) ExplorerPID=4076 ExplorerStart=12:35:03.393
+Baseline env: QT_SCALE_FACTOR=; QT_SCREEN_SCALE_FACTORS=; QT_ENABLE_HIGHDPI_SCALING=
+Run A: Hyprora PID=13196
+Run A panels: count=1 details={"Hwnd":5310934,"Class":"Qt6121QWindowIcon","Title":"Hyprora Panel","Rect":"(0,0 1920x40)","Left":0,"Top":0,"Right":1920,"Bottom":40,"Width":1920,"Height":40,"ExStyle":"0x8080088","Style":"0x96000000","ToolWindow":true,"TopMost":true,"NoActivate":true,"AppWindow":false,"Caption":false,"ThickFrame":false,"Popup":true,"Dpi":96,"Awareness":2,"DpiAwarenessContext":"0x22"}
+[PASS] P1-GEO-COUNT - one visible panel window for PID 13196
+[PASS] P1-GEO-RECT - GetWindowRect=(0,0 1920x40) equals availableGeometry x/y/width + heightLogical 40 at DPR 1.0
+[PASS] P1-STYLES - external GetWindowLongPtr: ExStyle=0x8080088 Style=0x96000000 tool=True topmost=True noactivate=True appWindow=False caption=False thickFrame=False popup=True
+[PASS] P1-DPI-100 - GetDpiForWindow=96 awareness=PER_MONITOR_AWARE(2) context=0x22 DPR=1.0
+Screenshot saved: p1-panel-100.png
+[PASS] P1-WORKAREA-RUN - WorkArea=(0,0 1920x1032) Tray=(0,1032 1920x48) visible=True ExplorerPID=4076 start=12:35:03.393
+Foreground test app: PID=11864 Hwnd=1509824 ForceForeground=True Info={"Hwnd":1509824,"Pid":11864,"Process":"powershell","Title":"Hyprora Foreground Test Window"}
+[PASS] P1-FG-SETUP - foreground test window is foreground: Hyprora Foreground Test Window hwnd=1509824
+[PASS] P1-FOCUS-BG-CLICK - click at (600,20) on panel background: foreground unchanged (powershell PID=11864 hwnd=1509824), panel alive and geometry unchanged
+[PASS] P1-EXIT-BUTTON - exit click -> Hyprora exited code=0, no process left, foreground still test window hwnd=1509824, test app alive=True
+[PASS] P1-WORKAREA-AFTER-EXIT - WorkArea=(0,0 1920x1032) Tray=(0,1032 1920x48) ExplorerPID=4076
+[PASS] P1-SINGLE-INSTANCE - second launch PID=17824 exited code=0, first PID=26260 alive with 1 panel, extra Hyprora processes=0
+  log(B): 2026-12-15 19:33:10.517 INFO [default] [main] another Hyprora instance is already running; exiting with code 0
+Run B cleanup: first instance exited=True code=0
+Run C: Hyprora PID=25464, foreground test PID=16816 hwnd=3214908 ForceForeground=True current={"Hwnd":3214908,"Pid":16816,"Process":"powershell","Title":"Hyprora Foreground Test Window"}
+[PASS] P1-SHORTCUT-FG-SETUP - controlled foreground window active: hwnd=3214908 title=Hyprora Foreground Test Window
+  Win key: foreground after Win={"Hwnd":66004,"Pid":5228,"Process":"SearchHost","Title":"Поиск"} changed=True
+  Win key: foreground after Esc={"Hwnd":3214908,"Pid":16816,"Process":"powershell","Title":"Hyprora Foreground Test Window"}
+[PASS] P1-SHORTCUT-WIN - Win opened Start (foreground SearchHost hwnd=66004), Esc dismissed it
+  Win+D: foreground={"Hwnd":65858,"Pid":4076,"Process":"explorer","Title":"Program Manager"}; panelVisibleCount=1 panelRect=(0,0 1920x40)
+[PASS] P1-SHORTCUT-WIND - Win+D showed desktop (foreground=explorer), panel stayed visible/topmost at (0,0 1920x40); second Win+D restored windows, panel intact
+  Alt+Tab: foreground after={"Hwnd":263454,"Pid":25992,"Process":"OpenCode","Title":"Панель Hyprora в стиле Hyprstack · OpenCode"} changed=True
+[PASS] P1-SHORTCUT-ALTTAB - Alt+Tab switched foreground to OpenCode hwnd=263454; switcher screenshot saved for visual check; panel unaffected
+  Ctrl+Shift+Esc: Taskmgr PID=6148 hwnd=11339398 title=Диспетчер задач responding=True
+  Ctrl+Shift+Esc: Task Manager closed via UIA WindowPattern.Close=True running=False
+[PASS] P1-SHORTCUT-TASKMGR - Ctrl+Shift+Esc launched Task Manager PID=6148; Task Manager closed via UIA WindowPattern.Close after test; Hyprora panel unaffected
+[NOT RUN] P1-SHORTCUT-SAS-LOCK - Ctrl+Alt+Del is a Secure Attention Sequence that cannot be synthesized with SendInput; Win+L would lock the interactive session requiring manual unlock. Not automated; manual check required.
+[PASS] P1-EXIT-AFTER-SHORTCUTS - exit button after shortcuts -> code=0, foreground preserved
+Run D: taskkill /F PID=11368 output=SUCCESS: The process with PID 11368 has been terminated. alive=0 panels=0
+[PASS] P1-TASKKILL-OS-STATE - after taskkill /F: Hyprora gone, no panel; WorkArea=(0,0 1920x1032); Tray=(0,1032 1920x48) visible; ExplorerPID=4076 unchanged
+[PASS] P1-RELAUNCH-AFTER-KILL - relaunch after taskkill /F: PID=13596 shows 1 panel at (0,0 1920x40)
+Run E cleanup: exited=True code=0
+[PASS] P1-EXIT-AFTER-RELAUNCH - exit button on relaunched instance -> code=0
+[PASS] P1-LOG-CLEAN - new log section has no FATAL/CRIT lines; saved to p1-run-log.txt
+[PASS] P1-LOG-PMV2 - log shows perMonitorV2=true and reserveWorkArea=false on native style lines
+[PASS] P1-LOG-EXIT0 - clean exit code=0 logged for normal exits (4 times)
+=== done 2026-12-15 19:33:27 ===

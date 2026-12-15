@@ -6,9 +6,9 @@ The repository also contains the original Hyprstack Shell source tree. That sour
 
 ## Current status
 
-**P0 (toolchain, layout) and P1 (panel, DPI, monitors) are implemented in `windows/` on the `windows-port` branch.** There is no public Windows release yet: the repository builds a minimal prototype `Hyprora.exe` (Qt 6.12.1 MSVC 2022 x64, C++20, CMake + Ninja) with a single dark overlay panel showing the "Hyprora" label and an exit button. P2 (clock, themes, settings), P3 (test apps A/B/C) and P4/P5 are not implemented.
+**P0 (toolchain, layout) and P1 (panel, DPI, monitors) are implemented in `windows/` on the `windows-port` branch.** There is no public Windows release yet: the repository builds a prototype `Hyprora.exe` (Qt 6.12.1 MSVC 2022 x64, C++20, CMake + Ninja) with a single overlay panel whose visual layer follows the Hyprstack Shell: Kanagawa Wave palette, Hyprstack mark, Google Sans Flex text, Material Symbols Rounded icons, rounded group pills and a soft shadow inside the same 40 DIP window. Only the power/exit button is interactive; clock, workspaces, tasks, tray, status icons, launcher and settings remain future stages. P2 (clock, themes, settings), P3 (test apps A/B/C) and P4/P5 are not implemented.
 
-P1 was verified on a single 1920x1080 display at 100 % DPI (22 automated checks PASS, 0 FAIL, 8/8 unit tests; see [P1 test report](docs/P1_TEST_REPORT.md)). 150 % DPI, a second monitor, mixed-DPI and hot-plug checks are **BLOCKED** on the current single-display test stand; Ctrl+Alt+Del/Win+L and top-positioned taskbar are **NOT RUN**. The panel is overlay-only: it does not reserve work area and may cover the top of maximized windows; see [P1 panel documentation](docs/P1_PANEL.md) for limitations.
+P1 was verified on a single 1920x1080 display at 100 % DPI (22 automated checks PASS, 0 FAIL, 8/8 unit tests; see the [P1 test report](docs/P1_TEST_REPORT.md) and the [visual redesign report](docs/P1_VISUAL_REDESIGN.md) with before/after evidence). 150 % DPI, a second monitor, mixed-DPI and hot-plug checks are **BLOCKED** on the current single-display test stand; Ctrl+Alt+Del/Win+L and top-positioned taskbar are **NOT RUN**. The panel is overlay-only: it does not reserve work area and may cover the top of maximized windows; see [P1 panel documentation](docs/P1_PANEL.md) for limitations.
 
 Quick build and run (see [P1 panel documentation](docs/P1_PANEL.md) for details):
 
@@ -44,8 +44,10 @@ Do not set `QT_SCALE_FACTOR` or other manual scale overrides. License notices fo
 - [Acceptance criteria](ACCEPTANCE_CRITERIA.md) — testable criteria for prototype acceptance.
 - [Toolchain verification (P0)](docs/TOOLCHAIN.md) — Qt 6.12.1 `msvc2022_64` / MSVC 2022 / CMake + Ninja check.
 - [P1 panel, DPI and monitors](docs/P1_PANEL.md) — architecture, geometry rules, build/run, safety boundaries, limitations.
-- [P1 test report](docs/P1_TEST_REPORT.md) — actual build, unit-test and desktop acceptance results with evidence in [`docs/evidence/p1/`](docs/evidence/p1/).
-- [Third-party notices](THIRD_PARTY.md) and [LGPL-3.0 text](LICENSES/LGPL-3.0.txt) — Qt LGPL-3.0 notices for the Windows port.
+- [P1 test report](docs/P1_TEST_REPORT.md) — actual build, unit-test and desktop acceptance results with evidence in [`docs/evidence/p1/`](docs/evidence/p1/) (pre-redesign run).
+- [P1 visual audit](docs/P1_VISUAL_AUDIT.md) — analysis of the original Hyprstack look and the redesign plan.
+- [P1 visual redesign](docs/P1_VISUAL_REDESIGN.md) — implemented components, before/after screenshots and the repeated 22/0 acceptance run in [`docs/evidence/p1-redesign/`](docs/evidence/p1-redesign/).
+- [Third-party notices](THIRD_PARTY.md) and [LGPL-3.0 text](LICENSES/LGPL-3.0.txt) — Qt LGPL-3.0 and upstream font/licence notices for the Windows port.
 
 ## Next milestone
 

@@ -17,9 +17,13 @@
 - лог в `%LOCALAPPDATA%\Hyprora\logs\prototype.log` (и в stderr);
 - манифест `asInvoker` + `PerMonitorV2` + `longPathAware`;
 - unit-тест `test_panelwindow` (Qt Test);
-- минимальный интерфейс панели: тёмная полоса высотой 40 DIP с надписью «Hyprora» и кнопкой выхода «×».
+- визуальный слой панели в стиле Hyprstack: прозрачное окно 40 DIP, внутри которого плавает скруглённая капсула с мягкой тенью, палитрой Kanagawa Wave, знаком Hyprstack, Google Sans Flex, Material Symbols Rounded и пилюлями групп; интерактивна только кнопка выхода (остальные подписи честно неинтерактивны);
+- переиспользуемые QML-компоненты `HyprSurface`, `HyprText`, `HyprIcon`, `HyprLogo`, `HyprStateLayer`, `HyprIconButton`, `HyprChip` и синглтон `Theme`;
+- встроенные в `Hyprora.exe` шрифты Google Sans Flex (OFL-1.1) и Material Symbols Rounded (Apache-2.0) из upstream-ассетов Hyprstack (только чтение, см. [`THIRD_PARTY.md`](../THIRD_PARTY.md)).
 
-Намеренно **не** реализовано в P1: часы/дата, темы, настройки, `prototype.json`, лаунчер, Wi-Fi, тестовые приложения A/B/C, AppBar, watchdog, трей, автозапуск.
+Визуальный аудит и обоснование решений — [`P1_VISUAL_AUDIT.md`](P1_VISUAL_AUDIT.md); результат, скриншоты «до/после» и повторные проверки — [`P1_VISUAL_REDESIGN.md`](P1_VISUAL_REDESIGN.md).
+
+Намеренно **не** реализовано в P1: часы/дата, темы, настройки, `prototype.json`, лаунчер, Wi-Fi, тестовые приложения A/B/C, AppBar, watchdog, трей, автозапуск, отслеживание активного окна, рабочие столы, системные индикаторы и уведомления.
 
 ## 2. Структура файлов
 
@@ -41,7 +45,10 @@ windows/
 │   ├── WindowStyle.h/.cpp          # применение/запрос Win32-стилей собственного HWND
 │   └── qml/
 │       ├── PanelWindow.h/.cpp      # Hyprora.Ui.PanelWindow (QQuickWindow)
-├── qml/panels/PanelSurface.qml     # минимальный QML-интерфейс панели
+├── qml/
+│   ├── theme/Theme.qml             # синглтон: палитра, радиусы, отступы, motion-токены
+│   ├── components/                 # HyprSurface/Text/Icon/Logo/StateLayer/IconButton/Chip
+│   └── panels/PanelSurface.qml     # композиция панели: капсула, тень, группы, выход
 ├── resources/windows/
 │   ├── app.manifest                # asInvoker, PerMonitorV2, Win10/11, longPathAware
 │   └── app.rc                      # версия файла
@@ -50,11 +57,14 @@ windows/
 │   └── manual/                     # PowerShell-стенд P1 (p1_acceptance.ps1, fg_window.ps1)
 └── docs/
     ├── P1_PANEL.md                 # этот документ
-    ├── P1_TEST_REPORT.md           # отчёт о фактических проверках
-    └── evidence/p1/                # логи, скриншоты, manifest, dumpbin, вывод тестов
+    ├── P1_TEST_REPORT.md           # отчёт о фактических проверках (до редизайна)
+    ├── P1_VISUAL_AUDIT.md          # аудит и план визуального редизайна
+    ├── P1_VISUAL_REDESIGN.md       # реализованный редизайн, «до/после», повторные проверки
+    ├── evidence/p1/                # исходные логи, скриншоты, manifest, dumpbin, вывод тестов
+    └── evidence/p1-redesign/       # доказательства после редизайна (22 PASS, 0 FAIL)
 ```
 
-Исходники upstream (`shell/`, `native/`, `third_party/`, `distribution/`) не используются и не изменялись.
+Linux-исходники `shell/`, `native/`, `third_party/` и `distribution/` не собираются и не изменяются. Из `shell/` только читаются шрифты и path data знака для встраивания в `Hyprora.exe` (см. [`THIRD_PARTY.md`](../THIRD_PARTY.md)).
 
 ## 3. Архитектура
 
@@ -135,7 +145,7 @@ Qt 6 по умолчанию использует per-monitor DPI awareness v2; 
 ### 3.5. Штатный выход
 
 ```text
-клик «×» в QML
+клик по кнопке питания (power_settings_new) в QML
   → PanelWindow::requestClose()
   → сигнал closeRequested
   → PanelManager::quitRequested
@@ -173,6 +183,8 @@ Qt 6 по умолчанию использует per-monitor DPI awareness v2; 
 
 Требования: Windows 11 x64, Visual Studio 2022 Build Tools (MSVC v143, CMake, Ninja), Windows SDK 10.0.26100.0, Qt 6.12.1 kit `msvc2022_64` в `C:/Qt/6.12.1/msvc2022_64`. Qt `bin` не обязан быть в системном `PATH`, но нужен для запуска (или используйте `windeployqt` / добавьте в `PATH`). Переменные `QT_SCALE_FACTOR*` выставлять не нужно и запрещено.
 
+Для шрифтов панели сборка читает (только чтение) файлы `shell/assets/google-sans-flex/…ttf` и `shell/assets/material-symbols/MaterialSymbolsRounded.ttf` из этого же репозитория. Если каталог `shell/assets` отсутствует, configure завершается понятной ошибкой `Missing upstream font`. Шрифты встраиваются в ресурсы `Hyprora.exe` и берутся из установленного kit только при запуске DLL Qt.
+
 Из обычного PowerShell (чистая сборка):
 
 ```powershell
@@ -198,7 +210,7 @@ $env:PATH = "C:\Qt\6.12.1\msvc2022_64\bin;$env:PATH"
 .\windows\build\bin\Hyprora.exe
 ```
 
-Выход — кнопка «×» в правой части панели (при 100 % DPR зона нажатия `x 1884…1912, y 6…34`). Второй запуск при работающем первом завершается с кодом 0. Аварийное завершение (`taskkill /F /IM Hyprora.exe`) не оставляет изменений в системе: рабочая область, taskbar и Explorer не затрагиваются, повторный запуск создаёт панель заново.
+Выход — круглая кнопка питания в правой части панели (30×30 DIP, центр около `x=1895, y=20`; при 100 % DPR зона нажатия `x 1880…1910, y 5…35`, контрольная точка приёмки `(1898, 20)` входит в неё). При наведении в правой пилюле показывается подсказка «Exit Hyprora». Второй запуск при работающем первом завершается с кодом 0. Аварийное завершение (`taskkill /F /IM Hyprora.exe`) не оставляет изменений в системе: рабочая область, taskbar и Explorer не затрагиваются, повторный запуск создаёт панель заново.
 
 Unit-тест:
 
@@ -226,7 +238,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\windows\tests\manual\p1_ac
 - watchdog, heartbeat, `recovery.json`, автозапуска, служб, заданий планировщика, правки реестра/групповых политик;
 - повышения прав (`asInvoker`);
 - статической линковки Qt (используются динамические DLL);
-- Python/Lua/systemd/Quickshell и upstream-исходников в сборке.
+- Python/Lua/systemd/Quickshell и Linux/Wayland-исходников в сборке. Из upstream используются только шрифты и path data знака (только чтение, без изменения файлов).
 
 `SetWindowLongPtrW` и `SetWindowPos` используются только в `WindowStyle.cpp` и только для HWND собственной панели; `SetWindowPos` не меняет позицию и размер. Проверка импортов `Hyprora.exe` и поиск по исходникам — в [`P1_TEST_REPORT.md`](P1_TEST_REPORT.md) и `evidence/p1/`.
 
@@ -242,6 +254,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\windows\tests\manual\p1_ac
 8. **Нет настроек и сохранения состояния** — высота 40 DIP и режим `all` зашиты в QML/коде; переключатель `all`/`primary` доступен только через C++ API `PanelManager::setMonitorMode`.
 9. **Высота 24…128** и `edge=Top` проверяются unit-тестом; UI-регулировки высоты в P1 нет (P2).
 10. **Завершение через `taskkill /F`** не выполняет `aboutToQuit`, но не оставляет мусора в ОС (проверено).
+11. **Прозрачное окно визуального слоя.** Окно имеет `color: transparent`, а скруглённая капсула и тень рисуются внутри тех же 40 DIP; это нужно для скруглений и мягкой глубины. Геометрия окна остаётся `(0,0 1920x40)`, второй HWND не создаётся, рабочая область не резервируется. Контраст капсулы зависит от обоев/окна под панелью — это осознанное решение визуального слоя, а не системный blur-background.
+12. **Шрифты из upstream-ассетов.** Сборка `windows/` теперь зависит от наличия `shell/assets/google-sans-flex` и `shell/assets/material-symbols` в репозитории; лицензии и границы использования описаны в [`THIRD_PARTY.md`](../THIRD_PARTY.md).
 
 ## 8. Что относится к следующим этапам
 

@@ -9,6 +9,7 @@
 
 #include <QCoreApplication>
 #include <QDebug>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QQmlEngine>
 #include <QScreen>
@@ -17,6 +18,46 @@
 #include <QtGlobal>
 
 namespace Hyprora::App {
+
+namespace {
+
+// Registers the fonts embedded from the upstream Hyprstack assets so that QML
+// can resolve "Google Sans Flex" and "Material Symbols Rounded" by family.
+void registerBundledFonts()
+{
+    struct FontSpec {
+        const char *resourcePath;
+        const char *expectedFamily;
+    };
+    const FontSpec fonts[] = {
+        {":/fonts/GoogleSansFlex.ttf", "Google Sans Flex"},
+        {":/fonts/MaterialSymbolsRounded.ttf", "Material Symbols Rounded"},
+    };
+
+    for (const FontSpec &font : fonts) {
+        const QString path = QString::fromLatin1(font.resourcePath);
+        const QString expected = QString::fromLatin1(font.expectedFamily);
+        const int id = QFontDatabase::addApplicationFont(path);
+        if (id < 0) {
+            qWarning().noquote()
+                << QStringLiteral("[App] failed to register bundled font %1").arg(path);
+            continue;
+        }
+        const QStringList families = QFontDatabase::applicationFontFamilies(id);
+        const bool matches = families.contains(expected);
+        qInfo().noquote()
+            << QStringLiteral("[App] font loaded resource=%1 expected=%2 match=%3")
+                   .arg(path,
+                        expected,
+                        matches ? QStringLiteral("true") : QStringLiteral("false"));
+        if (!matches)
+            qWarning().noquote()
+                << QStringLiteral("[App] bundled font %1 did not report expected family %2 (got %3)")
+                       .arg(path, expected, families.join(QLatin1Char(',')));
+    }
+}
+
+} // namespace
 
 Application::Application(QObject *parent)
     : QObject(parent)
@@ -44,6 +85,7 @@ bool Application::initialize()
                                   QSysInfo::kernelVersion(),
                                   QSysInfo::currentCpuArchitecture());
     logEnvironment();
+    registerBundledFonts();
 
     m_engine = new QQmlEngine(this);
     m_panelManager = new PanelManager(m_engine, this);

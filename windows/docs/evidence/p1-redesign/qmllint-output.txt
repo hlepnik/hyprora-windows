@@ -1,0 +1,4 @@
+Warning: Hyprora.Ui:: Type "$anonymous$.PanelSurface" is not fully resolved [unresolved-type]
+Warning: Hyprora.Ui:: Type "PanelSurface" is not fully resolved [unresolved-type]
+
+Exit code: 0. Known tooling limitation: the root type of PanelSurface derives from the C++ PanelWindow/QQuickWindow and qmllint does not fully resolve it in module mode; there are no syntax errors.
