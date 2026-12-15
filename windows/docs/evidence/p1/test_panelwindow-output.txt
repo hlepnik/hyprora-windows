@@ -1,0 +1,20 @@
+********* Start testing of TestPanelWindow *********
+Config: Using QtTest library 6.12.1, Qt 6.12.1 (x86_64-little_endian-llp64 shared (dynamic) release build; by MSVC 2022), windows 11
+PASS   : TestPanelWindow::initTestCase()
+PASS   : TestPanelWindow::defaults()
+QWARN  : TestPanelWindow::heightIsClamped() [PanelWindow] heightLogical=10 out of range, clamped to 24
+QINFO  : TestPanelWindow::heightIsClamped() [PanelWindow] geometry reason="heightLogical changed" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x24) actualLogical=(0,0 1920x24) physical=(0,0 1920x24) dpr=1.00 heightLogical=24 dpi=96
+QWARN  : TestPanelWindow::heightIsClamped() [PanelWindow] heightLogical=500 out of range, clamped to 128
+QINFO  : TestPanelWindow::heightIsClamped() [PanelWindow] geometry reason="heightLogical changed" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x128) actualLogical=(0,0 1920x128) physical=(0,0 1920x128) dpr=1.00 heightLogical=128 dpi=96
+QINFO  : TestPanelWindow::heightIsClamped() [PanelWindow] geometry reason="heightLogical changed" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x40) actualLogical=(0,0 1920x40) physical=(0,0 1920x40) dpr=1.00 heightLogical=40 dpi=96
+PASS   : TestPanelWindow::heightIsClamped()
+QWARN  : TestPanelWindow::rejectsNonTopEdge() [PanelWindow] only edge=Top is supported in P1; request ignored
+PASS   : TestPanelWindow::rejectsNonTopEdge()
+PASS   : TestPanelWindow::requestCloseEmitsSignal()
+PASS   : TestPanelWindow::reserveWorkAreaTrueIsRejectedAndLogged()
+QINFO  : TestPanelWindow::geometryAndStyleFollowAvailableGeometry() [PanelWindow] geometry reason="prepare" screen=VG259QMR5A avail=(0,0 1920x1032) requested=(0,0 1920x40) actualLogical=(0,0 1920x40) physical=(0,0 1920x40) dpr=1.00 heightLogical=40 dpi=96
+QINFO  : TestPanelWindow::geometryAndStyleFollowAvailableGeometry() [PanelWindow] native style reason="prepare" hwndStyles ex=0x8000088 style=0x86000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x40) reserveWorkArea=false
+PASS   : TestPanelWindow::geometryAndStyleFollowAvailableGeometry()
+PASS   : TestPanelWindow::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 9ms
+********* Finished testing of TestPanelWindow *********

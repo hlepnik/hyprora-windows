@@ -6,9 +6,22 @@ The repository also contains the original Hyprstack Shell source tree. That sour
 
 ## Current status
 
-The Windows port is in the planning and architecture-validation stage. There is no working Windows shell or public Windows build yet.
+**P0 (toolchain, layout) and P1 (panel, DPI, monitors) are implemented in `windows/` on the `windows-port` branch.** There is no public Windows release yet: the repository builds a minimal prototype `Hyprora.exe` (Qt 6.12.1 MSVC 2022 x64, C++20, CMake + Ninja) with a single dark overlay panel showing the "Hyprora" label and an exit button. P2 (clock, themes, settings), P3 (test apps A/B/C) and P4/P5 are not implemented.
 
-The proposed implementation direction is C++20 with Qt 6 and Qt Quick/QML, built with CMake and integrated with Windows through native Windows APIs. This is a candidate stack, not a fully validated decision.
+P1 was verified on a single 1920x1080 display at 100 % DPI (22 automated checks PASS, 0 FAIL, 8/8 unit tests; see [P1 test report](docs/P1_TEST_REPORT.md)). 150 % DPI, a second monitor, mixed-DPI and hot-plug checks are **BLOCKED** on the current single-display test stand; Ctrl+Alt+Del/Win+L and top-positioned taskbar are **NOT RUN**. The panel is overlay-only: it does not reserve work area and may cover the top of maximized windows; see [P1 panel documentation](docs/P1_PANEL.md) for limitations.
+
+Quick build and run (see [P1 panel documentation](docs/P1_PANEL.md) for details):
+
+```powershell
+# from x64 Native Tools Command Prompt for VS 2022, in windows\
+cmake --preset windows-x64-release
+cmake --build --preset windows-x64-release
+# then from PowerShell:
+$env:PATH = "C:\Qt\6.12.1\msvc2022_64\bin;$env:PATH"
+.\build\bin\Hyprora.exe
+```
+
+Do not set `QT_SCALE_FACTOR` or other manual scale overrides. License notices for the Windows port are in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Development principles
 
@@ -29,7 +42,11 @@ The proposed implementation direction is C++20 with Qt 6 and Qt Quick/QML, built
 - [Qt dependencies](QT_DEPENDENCIES.md) — proposed Qt modules, toolchain and platform dependencies.
 - [QML porting analysis](QML_PORTING_ANALYSIS.md) — upstream component inventory and porting order.
 - [Acceptance criteria](ACCEPTANCE_CRITERIA.md) — testable criteria for prototype acceptance.
+- [Toolchain verification (P0)](docs/TOOLCHAIN.md) — Qt 6.12.1 `msvc2022_64` / MSVC 2022 / CMake + Ninja check.
+- [P1 panel, DPI and monitors](docs/P1_PANEL.md) — architecture, geometry rules, build/run, safety boundaries, limitations.
+- [P1 test report](docs/P1_TEST_REPORT.md) — actual build, unit-test and desktop acceptance results with evidence in [`docs/evidence/p1/`](docs/evidence/p1/).
+- [Third-party notices](THIRD_PARTY.md) and [LGPL-3.0 text](LICENSES/LGPL-3.0.txt) — Qt LGPL-3.0 notices for the Windows port.
 
 ## Next milestone
 
-Validate the toolchain and the proposed Qt/QML approach with a small, reversible technical investigation before creating the first application prototype.
+P1 is complete for a single 100 % display; the remaining P1 verification (150 % DPI, second monitor, hot-plug, top taskbar, Ctrl+Alt+Del/Win+L) is blocked on the current stand and needs a multi-monitor / different-DPI test machine. Next implementation steps are P2 (clock, themes, settings), P3 (test apps A/B/C and launcher) and P4 (full acceptance per `ACCEPTANCE_CRITERIA.md`), followed by the P5 safety gate before any AppBar or work-area reservation.
