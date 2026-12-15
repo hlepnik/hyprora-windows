@@ -207,12 +207,12 @@
 
 | Требование прототипа | Компонент прототипа | Где | Что из upstream не используется и почему |
 |---|---|---|---|
-| Панель на мониторах | `Hyprora.Ui.PanelWindow`, `PanelManager` | `src/qml/Hyprora/Ui/`, `src/app/` | `StyledWindow`/`PanelWindow`/`ShellScreen`/`WlrLayershell` — Wayland/Quickshell-зависимости |
-| Часы и дата | `qml/Hyprora/Prototype/Clock.qml` | `windows/qml/Hyprora/Prototype/` | `Time.qml` (`SystemClock`), `Clock.qml` (тянет `Hyprstack.Config`, `I18n`, `Colours`, `ScreenState`, `MaterialIcon`) |
-| Тестовая система тем | `Theme.qml` (3 палитры, семантические роли) | `qml/Hyprora/Prototype/Theme.qml` | `Colours.qml` (Hyprland-логика, `FileView`, `scheme.json`), `ThemeSchemes.qml` (Python) |
-| Простые настройки | `PrototypeSettings` (C++) | `src/qml/Hyprora/Prototype/` | `Hyprstack.Settings` (`flock`), `Hyprstack.Config` (схема v1.6.0 и Linux-пути) |
-| Запуск тестовых приложений | `AppLaunchBridge` + `ShellLauncher` (`ShellExecuteExW`) | `src/qml/Hyprora/Prototype/`, `src/platform/win/` | `Hyprstack.Models`/`.desktop`-записи, `Quickshell.Io` |
-| Кнопки/текст | `PanelButton.qml`, `Text`/`Rectangle` | `qml/Hyprora/Prototype/` | `StyledRect`/`StyledText`/`CAnim`/`Anim` — завязаны на `Tokens`/`Colours`/`Config` |
+| Панель на мониторах | `Hyprora.Ui.PanelWindow`, `PanelManager` | `windows/platform/windows/qml/PanelWindow.h/.cpp`, `windows/app/PanelManager.h/.cpp` | `StyledWindow`/`PanelWindow`/`ShellScreen`/`WlrLayershell` — Wayland/Quickshell-зависимости |
+| Часы и дата | `windows/qml/Hyprora/Prototype/Clock.qml` | `windows/qml/Hyprora/Prototype/` | `Time.qml` (`SystemClock`), `Clock.qml` (тянет `Hyprstack.Config`, `I18n`, `Colours`, `ScreenState`, `MaterialIcon`) |
+| Тестовая система тем | `Theme.qml` (3 палитры, семантические роли) | `windows/qml/Hyprora/Prototype/Theme.qml` | `Colours.qml` (Hyprland-логика, `FileView`, `scheme.json`), `ThemeSchemes.qml` (Python) |
+| Простые настройки | `PrototypeSettings` (C++) | `windows/core/PrototypeSettings.h/.cpp` | `Hyprstack.Settings` (`flock`), `Hyprstack.Config` (схема v1.6.0 и Linux-пути) |
+| Запуск тестовых приложений | `AppLaunchBridge` + `ShellLauncher` (`ShellExecuteExW`) | `src/qml/Hyprora/Prototype/`, `windows/platform/windows/` | `Hyprstack.Models`/`.desktop`-записи, `Quickshell.Io` |
+| Кнопки/текст | `PanelButton.qml`, `Text`/`Rectangle` | `windows/qml/Hyprora/Prototype/PanelButton.qml` | `StyledRect`/`StyledText`/`CAnim`/`Anim` — завязаны на `Tokens`/`Colours`/`Config` |
 
 **Почему не сделать «тонкий адаптер» и не импортировать upstream уже в прототипе (Р):** это потребовало бы одновременно заменить `Quickshell.*`, `Hyprstack.Settings` (`flock`), `Config` (пути/зависимости), `I18n` (`msgfmt`), `Colours` (Hyprland), `ScreenState`/`StyledWindow` и создать `Tokens`/`Config`-слой. Такой объём превышает минимальный прототип в несколько раз и смешивает проверку платформы с крупным портом. Прототип должен сначала доказать жизнеспособность собственного окна/DPI/настроек/запуска приложений; перенос upstream — следующий, отдельно управляемый этап.
 
