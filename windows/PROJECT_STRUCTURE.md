@@ -245,6 +245,7 @@ tests ──► публичные API целей; TestApp не зависит �
 - **Сохранено без потерь:** исходный английский текст (раздел 8) — целевая структура, границы и соглашения об именах. Все исходные каталоги (`app/`, `core/`, `platform/windows/`, `qml/components`, `qml/panels`, `qml/launcher`, `qml/settings`, `resources/`, `tests/`) присутствуют в объединённой структуре.
 - **Адаптировано:** черновые пути `src/app`, `src/core`, `src/platform/win`, `src/qml`, `src/services/win`, `src/watchdog`, `assets/`, `third_party/` не используются; они заменены существующими каталогами ветки. `LICENSE` берётся из корня репозитория, а не дублируется в `windows/`.
 - **Добавлено:** `CMakePresets.json`, `THIRD_PARTY.md`, `LICENSES/`, `docs/`, `cmake/`, `packaging/`, `translations/`, уточнения внутри `app/`, `core/`, `platform/windows/`, `qml/`, `resources/windows/`, `tests/unit/`, `tests/fixtures/`.
+- **`.gitignore`:** каталог `windows/` явно включён в отслеживаемые файлы; общие правила для build-каталогов, CMake-артефактов и временных файлов остаются активными. Новым файлам Windows-порта больше не требуется `git add -f`.
 - **Не изменялось:** Linux-код (`shell/`, `native/`, `distribution/`, `third_party/`, `nix/`, корневой `CMakeLists.txt`), корневые `LICENSE`/`THIRD_PARTY.md`/README, ветка `main`.
 
 ---
