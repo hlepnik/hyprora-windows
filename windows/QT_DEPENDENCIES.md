@@ -10,7 +10,7 @@
 
 ## 1. Краткий вывод
 
-1. **Для минимального прототипа P0–P4 (Р)** достаточно Qt 6.9+ с kit `msvc2022_64` и компонентами **Core, Gui, Qml, Quick, Test**. Дополнительные Qt-модули `QuickControls2`, `Network`, `Sql`, `ShaderTools`, `Concurrent`, `Svg`, `ImageFormats` понадобятся на последующих этапах, а не для первого вертикального среза.
+1. **Для минимального прототипа P0–P4 (Р)** для первой проверки рекомендуется Qt 6.12.x с kit `msvc2022_64`, пока Windows 10 остаётся целевой системой и компонентами **Core, Gui, Qml, Quick, Test**. Дополнительные Qt-модули `QuickControls2`, `Network`, `Sql`, `ShaderTools`, `Concurrent`, `Svg`, `ImageFormats` понадобятся на последующих этапах, а не для первого вертикального среза.
 2. **Qt в системе не установлен (Ф, 15.12.2026).** `qmake`, `qtpaths`, `windeployqt` отсутствуют; каталоги `C:\Qt`, `C:\Program Files\Qt`, `%USERPROFILE%\Qt` не найдены. Установка на этом этапе запрещена, поэтому все команды сборки и проверки Qt ниже — **целевые, не выполненные**.
 3. **Компилятор и Windows SDK уже есть (Ф):** Visual Studio Build Tools 2022 `17.14.45`, MSVC `14.44.35207`, CMake `3.31.6-msvc6`, Ninja `1.12.1`, Windows SDK `10.0.26100.0`. Они не прописаны в `PATH` и доступны через `vcvars64.bat` / Developer Command Prompt.
 4. **Зависимости upstream непригодны для Windows без изменений (Ф):** корневая сборка `shell/plugin/CMakeLists.txt` требует `DBus`, `PkgConfig`, `libqalculate`, `Qt6::QuickPrivate`; опционально — PipeWire, Aubio, Cava, `sensorslib`, `LayerShellQt`; шейдеры собираются с `NOHLSL NOMSL`. В прототипе эти зависимости не используются (Р).
@@ -75,7 +75,7 @@
 
 **Проверяемые предпосылки (П):**
 
-- Qt 6.9+ `msvc2022_64` соберётся с установленным MSVC 14.44 и Windows SDK 10.0.26100.0 без дополнительных патчей.
+- Qt 6.12.x `msvc2022_64` соберётся с установленным MSVC 14.44 и Windows SDK 10.0.26100.0 без дополнительных патчей.
 - Qt Quick на Windows по умолчанию использует Direct3D 11 согласно [официальной документации Qt](https://doc.qt.io/qt-6/windows-graphics.html); фактический backend и поведение конкретного GPU/драйвера всё равно проверить на P0.
 - CMake 3.31.6 и Ninja 1.12.1 совместимы с `qt_add_qml_module` выбранного Qt; проверяется на P0.
 
@@ -111,7 +111,7 @@
 |---|---|---|
 | `Hyprora` (исполняемый файл) | `Qt6::Core`, `Qt6::Gui`, `Qt6::Qml`, `Qt6::Quick`; QML-модули `Hyprora.Ui` и `Hyprora.Prototype` | `shell32.lib`, `user32.lib` (через `windows/platform/windows`); манифест/ресурс `.rc` |
 | QML-модуль `Hyprora.Ui` | `Qt6::Core`, `Qt6::Gui`, `Qt6::Qml`, `Qt6::Quick` | `user32.lib` при необходимости стилей окна; `shell32.lib` не требуется для overlay |
-| QML-модуль `Hyprora.Prototype` | `Qt6::Core`, `Qt6::Qml`, `Qt6::Quick` (через `Hyprora.Ui` или QML-зависимость) | `shell32.lib` — через `platform/win/ShellLauncher` |
+| QML-модуль `Hyprora.Prototype` | `Qt6::Core`, `Qt6::Qml`, `Qt6::Quick` (через `Hyprora.Ui` или QML-зависимость) | `shell32.lib` — через `windows/platform/windows/ShellLauncher` |
 | `Hyprora.TestApp` | нет | `user32.lib`, `gdi32.lib` |
 | Unit-тесты | `Qt6::Core`, `Qt6::Test`, `Qt6::Qml`, `Qt6::Quick` (для теста `Theme.qml`) | по необходимости |
 
@@ -165,7 +165,7 @@
 | `shellapi.h` | `ShellExecuteExW`, `SHELLEXECUTEINFOW`, `SEE_MASK_*`; в будущем (P5) — `SHAppBarMessage`, `APPBARDATA` | P3 | В SDK `10.0.26100.0` присутствует (Ф); отдельного `appbar.h` нет |
 | `winuser.h` | Стили окон (`GWL_EXSTYLE`, `WS_EX_TOOLWINDOW`, `WS_EX_TOPMOST`, `WS_EX_NOACTIVATE`), `SetWindowLongPtrW`, `SetWindowPos`, `ShowWindow` только для собственного окна | P1 | Не вызывать для окон других процессов, `Shell_TrayWnd`, `Progman`, `WorkerW` |
 | `processthreadsapi.h` / `synchapi.h` / `handleapi.h` | `CreateMutexW`/`OpenMutexW` (single-instance), `CloseHandle`; при необходимости — `GetCurrentProcess` | P0 | Альтернатива — Qt-обвязка; выбор фиксируется в коде и логе |
-| `shell32.lib` | `ShellExecuteExW`; (P5) `SHAppBarMessage` | P3 / P5 | Линкуется к `Hyprora` (через `platform/win`); для overlay-прототипа AppBar-вызовы отсутствуют |
+| `shell32.lib` | `ShellExecuteExW`; (P5) `SHAppBarMessage` | P3 / P5 | Линкуется к `Hyprora` (через `windows/platform/windows`); для overlay-прототипа AppBar-вызовы отсутствуют |
 | `user32.lib` | Функции окон/стилей; (P5) AppBar-уведомления | P1 | Для `TestApp` — создание окна и цикл сообщений |
 | `gdi32.lib` | Отрисовка текста/фона в `Hyprora.TestApp` (без Qt) | P3 | Только тестовое приложение |
 | `kernel32.lib` / UCRT | Базовые функции, файловые операции, CRT | P0–P4 | Линкуется по умолчанию MSVC |
