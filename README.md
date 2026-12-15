@@ -1,4 +1,6 @@
- <h1 align="center">Hyprora</h1>
+[English](README.en.md)
+
+<h1 align="center">Hyprora</h1>
 
 <p align="center">
   <b>Современная оболочка рабочего стола для Windows.</b>
