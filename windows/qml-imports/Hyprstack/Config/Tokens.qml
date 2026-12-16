@@ -282,7 +282,7 @@ QtObject {
             mono: makeStyle("Consolas", [16, 14, 12], [400, 400, 400], {}, false),
             icon: makeIconStyle(),
             clock: baseSpec(sans, 14, 400, rond, false),
-            workspaces: "Segoe UI"
+            workspaces: "sans-serif"
         };
     }
 }

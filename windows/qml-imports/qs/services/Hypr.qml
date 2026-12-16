@@ -22,7 +22,7 @@ Singleton {
     id: root
 
     readonly property bool usingLua: false
-    readonly property bool perMonitorWorkspaces: true
+    readonly property bool perMonitorWorkspaces: false
     readonly property int workspaceCount: 10
     property bool stacking: WindowsInfo.env("HYPRORA_STACKING") === "1"
     property real stackingProgress: stacking ? 1 : 0
@@ -169,13 +169,17 @@ Singleton {
     }
 
     function workspaceBase(monitor: var): int {
-        if (!perMonitorWorkspaces || !monitor)
+        // Windows always keeps an id block per monitor (see buildState), so the
+        // base is needed for direct jumps even though the bar displays the
+        // upstream default workspace count (perMonitorWorkspaces is false so
+        // Config.bar.workspaces.shown controls how many dots are shown).
+        if (!monitor)
             return 0;
         return (monitor.id ?? 0) * workspaceCount;
     }
 
     function workspaceNumber(id: int, monitor: var): int {
-        return perMonitorWorkspaces ? id - workspaceBase(monitor) : id;
+        return monitor ? id - workspaceBase(monitor) : id;
     }
 
     function trimWsName(name: string): string {

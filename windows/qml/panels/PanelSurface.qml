@@ -63,7 +63,10 @@ OverlayWindow {
     // SDF joins are not exact; upstream offsets the inner hole by 2px to make
     // sure nothing of the frame shows through at fullscreen.
     readonly property real sdfBorderOffset: 2 * fsTransitionProg
-    readonly property color surfaceColour: Colours.tPalette.m3surface
+    property color surfaceColour: Colours.tPalette.m3surface
+    // Upstream ContentWindow: Effects.shadowOpacity (0.35) * (1 - fsTransitionProg)
+    // with Effects.uiShadows (default true, size 18).
+    readonly property real shadowOpacity: 0.35 * (1 - fsTransitionProg)
     readonly property real borderThickness: (Tiling.desktopFrame ? Config.border.thickness * Tokens.scale : 0)
         * (1 - fsTransitionProg) * (1 - Hypr.stackingProgress)
     readonly property real borderRounding: (Tiling.desktopFrame ? Config.border.rounding * Tokens.scale : 0)
@@ -107,6 +110,10 @@ OverlayWindow {
         return rects;
     }
 
+    Behavior on surfaceColour {
+        CAnim {}
+    }
+
     function toggleStacking(): void {
         Hypr.stacking = !Hypr.stacking;
         Hypr.stackingProgress = Hypr.stacking ? 1 : 0;
@@ -134,6 +141,9 @@ OverlayWindow {
 
             color: root.surfaceColour
             smoothing: Config.border.smoothing * Tokens.scale
+            shadowColor: Qt.alpha(Colours.palette.m3shadow, Math.max(0, root.shadowOpacity))
+            shadowSize: 18 * Tokens.scale
+            shadowOffset: 2 * Tokens.scale
         }
 
         // Upstream `DesktopFrame`: the item extends 50px past the viewport so

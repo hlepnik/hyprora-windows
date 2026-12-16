@@ -1,5 +1,9 @@
 #include <windows.h>
 
+// Hyprora application icon (multi-size 16..256 px, rendered from the original
+// ../icon_hyprora.svg).  Path is relative to this .rc file.
+IDI_ICON1 ICON "hyprora.ico"
+
 // The application manifest is listed in CMakeLists.txt target sources and is
 // embedded by the Qt/CMake Windows manifest pipeline (resources/windows/app.manifest).
 

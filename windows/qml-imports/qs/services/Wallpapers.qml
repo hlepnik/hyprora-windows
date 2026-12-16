@@ -17,6 +17,9 @@ Singleton {
 
     readonly property string currentNamePath: `${Paths.state}/wallpaper/path.txt`
     readonly property string metadataPath: `${Paths.state}/wallpaper/metadata.json`
+    // Extracted from the bundled Hyprora branding resource at startup (see
+    // Application.cpp); used when no saved selection exists or its file is gone.
+    readonly property string defaultWallpaperPath: `${Paths.state}/wallpaper/default.png`
 
     property bool showPreview: false
     readonly property string current: showPreview ? previewPath : actualCurrent
@@ -41,8 +44,8 @@ Singleton {
     }
 
     function reload(): void {
-        const text = WindowsInfo.readTextFile(currentNamePath).trim();
-        actualCurrent = text;
+        const text = WindowsInfo.readTextFile(currentNamePath).trim().replace(/\\/g, "/");
+        actualCurrent = text && WindowsInfo.fileExists(text) ? text : defaultWallpaperPath;
         previewColourLock = false;
     }
 

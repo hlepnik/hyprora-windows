@@ -24,10 +24,10 @@ QtObject {
         }
         readonly property QtObject statusIcons: QtObject {
             property var values: [
-                { id: "kbLayout", enabled: true },
-                { id: "lockStatus", enabled: false },
-                { id: "audio", enabled: true },
-                { id: "microphone", enabled: true },
+                { id: "lockStatus", enabled: true },
+                { id: "audio", enabled: false },
+                { id: "microphone", enabled: false },
+                { id: "kbLayout", enabled: false },
                 { id: "network", enabled: true },
                 { id: "bluetooth", enabled: true },
                 { id: "battery", enabled: true }
@@ -35,7 +35,7 @@ QtObject {
         }
         readonly property QtObject workspaces: QtObject {
             property bool perMonitor: true
-            property int shown: 10
+            property int shown: 5
             property bool activeIndicator: true
             property bool occupiedBg: false
             property bool showUnoccupied: true

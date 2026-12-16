@@ -5,16 +5,25 @@
 
 #include "app/PanelManager.h"
 #include "platform/hyprstack/compat/WindowsServices.h"
+#include "platform/windows/UserPaths.h"
 #include "platform/windows/WindowStyle.h"
 #include "platform/windows/qml/BackgroundWindow.h"
 #include "platform/windows/qml/OverlayWindow.h"
 
+#include <QColor>
 #include <QCoreApplication>
 #include <QDebug>
+#include <QDir>
+#include <QFile>
 #include <QFontDatabase>
 #include <QGuiApplication>
+#include <QIcon>
+#include <QPainter>
+#include <QPixmap>
 #include <QQmlEngine>
+#include <QSaveFile>
 #include <QScreen>
+#include <QSvgRenderer>
 #include <QSysInfo>
 #include <QTimer>
 #include <QtGlobal>
@@ -59,6 +68,81 @@ void registerBundledFonts()
     }
 }
 
+// Renders the original Hyprora SVG (16:9 mark) into a square pixmap, letterboxed
+// on its own #050505 background instead of stretching it.
+QPixmap renderBrandingPixmap(QSvgRenderer &renderer, int size)
+{
+    QPixmap pixmap(size, size);
+    pixmap.fill(QColor(QStringLiteral("#050505")));
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    const QRectF viewBox = renderer.viewBoxF();
+    const qreal scale = qMin(qreal(size) / viewBox.width(), qreal(size) / viewBox.height());
+    const QSizeF target(viewBox.width() * scale, viewBox.height() * scale);
+    const QRectF destination((size - target.width()) / 2.0, (size - target.height()) / 2.0,
+                             target.width(), target.height());
+    renderer.render(&painter, destination);
+    return pixmap;
+}
+
+// Connects the original Hyprora SVG to the application/window icon.  The same
+// mark is compiled into the executable as a multi-size .ico resource.
+void applyBrandingIcon()
+{
+    QSvgRenderer renderer(QStringLiteral(":/branding/icon_hyprora.svg"));
+    if (!renderer.isValid()) {
+        qWarning().noquote() << QStringLiteral("[Branding] failed to load :/branding/icon_hyprora.svg");
+        return;
+    }
+
+    QIcon icon;
+    const int sizes[] = {16, 24, 32, 48, 64, 128, 256};
+    for (int size : sizes)
+        icon.addPixmap(renderBrandingPixmap(renderer, size));
+    QGuiApplication::setWindowIcon(icon);
+    qInfo().noquote() << QStringLiteral("[Branding] application icon set from :/branding/icon_hyprora.svg");
+}
+
+// The bundled default wallpaper ships as a PNG decode of the original
+// hyprora-wallpaper.webp because the Qt runtime has no WebP plugin.  It is
+// extracted under %LOCALAPPDATA%\Hyprora\state\wallpaper\default.png so the
+// existing file-based wallpaper service and image cache can load it unchanged.
+QString ensureDefaultWallpaper()
+{
+    const QString wallpaperDir = Platform::Windows::localAppDataDir()
+        + QStringLiteral("/state/wallpaper");
+    if (!QDir().mkpath(wallpaperDir)) {
+        qWarning().noquote() << QStringLiteral("[Branding] failed to create %1").arg(wallpaperDir);
+        return {};
+    }
+
+    const QString destination = wallpaperDir + QStringLiteral("/default.png");
+    QFile source(QStringLiteral(":/branding/hyprora-wallpaper.png"));
+    if (!source.open(QIODevice::ReadOnly)) {
+        qWarning().noquote() << QStringLiteral("[Branding] failed to open bundled default wallpaper");
+        return {};
+    }
+    const QByteArray payload = source.readAll();
+
+    bool upToDate = false;
+    QFile existing(destination);
+    if (existing.exists() && existing.size() == payload.size() && existing.open(QIODevice::ReadOnly))
+        upToDate = existing.readAll() == payload;
+
+    if (!upToDate) {
+        QSaveFile output(destination);
+        if (!output.open(QIODevice::WriteOnly) || output.write(payload) != payload.size()
+            || !output.commit()) {
+            qWarning().noquote()
+                << QStringLiteral("[Branding] failed to write default wallpaper %1").arg(destination);
+            return {};
+        }
+    }
+    qInfo().noquote() << QStringLiteral("[Branding] default wallpaper ready at %1").arg(destination);
+    return destination;
+}
+
 } // namespace
 
 Application::Application(QObject *parent)
@@ -88,6 +172,8 @@ bool Application::initialize()
                                   QSysInfo::currentCpuArchitecture());
     logEnvironment();
     registerBundledFonts();
+    applyBrandingIcon();
+    ensureDefaultWallpaper();
 
     m_engine = new QQmlEngine(this);
     // Icons extracted from Windows executables/shortcuts for the taskbar and

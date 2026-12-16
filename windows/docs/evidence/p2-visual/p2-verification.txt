@@ -1,0 +1,21 @@
+﻿normal run: screenshots captured
+stacking run: screenshots captured
+exe icon groups: 1
+ExtractAssociatedIcon size: 32x32
+default wallpaper exists: True size: 8108
+extracted wallpaper SHA256=D03A5DA6F041A8A5F4ADE9C840481D04BAD37257F269478C9D3EB983432E769E bundle SHA256=D03A5DA6F041A8A5F4ADE9C840481D04BAD37257F269478C9D3EB983432E769E match=True
+wallpaper path.txt exists: False
+LOG: 2026-12-16 22:50:41.588 INFO [default] [Branding] application icon set from :/branding/icon_hyprora.svg
+LOG: 2026-12-16 22:50:41.588 INFO [default] [Branding] default wallpaper ready at C:/Users/hlepnik/AppData/Local/Hyprora/state/wallpaper/default.png
+LOG: 2026-12-16 22:50:45.406 WARN [default] QColor::setAlphaF: invalid value nan
+LOG: 2026-12-16 22:50:45.406 WARN [default] QColor::setAlphaF: invalid value nan
+LOG: 2026-12-16 22:50:45.407 WARN [default] QColor::setAlphaF: invalid value nan
+LOG: 2026-12-16 22:50:45.408 WARN [default] QColor::setAlphaF: invalid value nan
+LOG: 2026-12-16 22:50:47.414 INFO [default] [Branding] application icon set from :/branding/icon_hyprora.svg
+LOG: 2026-12-16 22:50:47.415 INFO [default] [Branding] default wallpaper ready at C:/Users/hlepnik/AppData/Local/Hyprora/state/wallpaper/default.png
+LOG: 2026-12-16 22:50:48.356 WARN [default] file:///C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml-imports/Quickshell/Widgets/IconImage.qml:18:5: QML QQuickImage: Failed to get image from provider: image://winicon/C%3A%2FUsers%2Fhlepnik%2FAppData%2FLocal%2FPrograms%2F%40codebufffreebuff-desktop%2FFreebuff.exe
+LOG: 2026-12-16 22:50:48.359 WARN [default] file:///C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml-imports/Quickshell/Widgets/IconImage.qml:18:5: QML QQuickImage: Failed to get image from provider: image://winicon/C%3A%2FProgram Files %28x86%29%2FSteam%2Fsteam.exe
+LOG: 2026-12-16 22:50:48.363 WARN [default] file:///C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml-imports/Quickshell/Widgets/IconImage.qml:18:5: QML QQuickImage: Failed to get image from provider: image://winicon/C%3A%2FProgram Files%2FFlyFrogLLC%2FHapp%2FHapp.exe
+LOG: 2026-12-16 22:50:48.368 WARN [default] file:///C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml-imports/Quickshell/Widgets/IconImage.qml:18:5: QML QQuickImage: Failed to get image from provider: image://winicon/C%3A%2FWINDOWS%2Fexplorer.exe
+LOG: 2026-12-16 22:50:48.393 WARN [qml] Unable to load taskbar preferences: SyntaxError: JSON.parse: Parse error
+log lines: 57

@@ -1,0 +1,57 @@
+﻿2026-12-16 22:50:41.492 INFO [default] === Hyprora starting (log=C:/Users/hlepnik/AppData/Local/Hyprora/logs/prototype.log, logFileOpen=true) ===
+2026-12-16 22:50:41.494 INFO [default] [App] Hyprora 0.1.0 startup
+2026-12-16 22:50:41.494 INFO [default] [App] Qt runtime=6.12.1 builtWith=6.12.1
+2026-12-16 22:50:41.494 INFO [default] [App] OS=Windows 11 Version 25H2 kernel=10.0.26200 arch=x86_64
+2026-12-16 22:50:41.494 INFO [default] [App] env QT_SCALE_FACTOR=<unset>
+2026-12-16 22:50:41.494 INFO [default] [App] env QT_SCREEN_SCALE_FACTORS=<unset>
+2026-12-16 22:50:41.494 INFO [default] [App] env QT_ENABLE_HIGHDPI_SCALING=<unset>
+2026-12-16 22:50:41.494 INFO [default] [App] env QT_SCALE_FACTOR_ROUNDING_POLICY=<unset>
+2026-12-16 22:50:41.530 INFO [default] [App] font loaded resource=:/fonts/GoogleSansFlex.ttf expected=Google Sans Flex match=true
+2026-12-16 22:50:41.587 INFO [default] [App] font loaded resource=:/fonts/MaterialSymbolsRounded.ttf expected=Material Symbols Rounded match=true
+2026-12-16 22:50:41.588 INFO [default] [Branding] application icon set from :/branding/icon_hyprora.svg
+2026-12-16 22:50:41.588 INFO [default] [Branding] default wallpaper ready at C:/Users/hlepnik/AppData/Local/Hyprora/state/wallpaper/default.png
+2026-12-16 22:50:41.592 INFO [default] [App] QML import paths: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml-imports; C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/build/qml
+2026-12-16 22:50:41.722 INFO [default] [PanelManager] started, monitorMode=all
+2026-12-16 22:50:41.722 INFO [default] [PanelManager] screens=1
+2026-12-16 22:50:41.722 INFO [default] [PanelManager] screen name="\\.\DISPLAY1" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true
+2026-12-16 22:50:41.756 INFO [default] [WindowsInfo] watchFile: C:/Users/hlepnik/AppData/Local/Hyprora/state/wallpaper/path.txt (normalized C:/Users/hlepnik/AppData/Local/Hyprora/state/wallpaper/path.txt)
+2026-12-16 22:50:41.756 INFO [default] [WindowsInfo] watching dir: C:/Users/hlepnik/AppData/Local/Hyprora/state/wallpaper -> 1
+2026-12-16 22:50:41.756 INFO [default] [PanelManager] created background for screen name="\\.\DISPLAY1" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true
+2026-12-16 22:50:42.195 INFO [default] [PanelManager] created panel for screen name="\\.\DISPLAY1" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true (panelCount=1)
+2026-12-16 22:50:42.202 INFO [default] [PanelManager] sync done mode=all screens=1 panels=1
+2026-12-16 22:50:42.202 INFO [default] [App] ready, visible shell windows=1 backgrounds=1
+2026-12-16 22:50:42.202 INFO [default] [App] panel check hwndStyles ex=0x8080088 style=0x96000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x1080)
+2026-12-16 22:50:42.202 INFO [default] [App] background check hwndStyles ex=0x80800a0 style=0x96000000 tool=true topmost=false noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x1080)
+2026-12-16 22:50:45.406 WARN [default] QColor::setAlphaF: invalid value nan
+2026-12-16 22:50:45.406 WARN [default] QColor::setAlphaF: invalid value nan
+2026-12-16 22:50:45.407 WARN [default] QColor::setAlphaF: invalid value nan
+2026-12-16 22:50:45.408 WARN [default] QColor::setAlphaF: invalid value nan
+2026-12-16 22:50:47.358 INFO [default] === Hyprora starting (log=C:/Users/hlepnik/AppData/Local/Hyprora/logs/prototype.log, logFileOpen=true) ===
+2026-12-16 22:50:47.359 INFO [default] [App] Hyprora 0.1.0 startup
+2026-12-16 22:50:47.359 INFO [default] [App] Qt runtime=6.12.1 builtWith=6.12.1
+2026-12-16 22:50:47.359 INFO [default] [App] OS=Windows 11 Version 25H2 kernel=10.0.26200 arch=x86_64
+2026-12-16 22:50:47.359 INFO [default] [App] env QT_SCALE_FACTOR=<unset>
+2026-12-16 22:50:47.359 INFO [default] [App] env QT_SCREEN_SCALE_FACTORS=<unset>
+2026-12-16 22:50:47.359 INFO [default] [App] env QT_ENABLE_HIGHDPI_SCALING=<unset>
+2026-12-16 22:50:47.359 INFO [default] [App] env QT_SCALE_FACTOR_ROUNDING_POLICY=<unset>
+2026-12-16 22:50:47.382 INFO [default] [App] font loaded resource=:/fonts/GoogleSansFlex.ttf expected=Google Sans Flex match=true
+2026-12-16 22:50:47.414 INFO [default] [App] font loaded resource=:/fonts/MaterialSymbolsRounded.ttf expected=Material Symbols Rounded match=true
+2026-12-16 22:50:47.414 INFO [default] [Branding] application icon set from :/branding/icon_hyprora.svg
+2026-12-16 22:50:47.415 INFO [default] [Branding] default wallpaper ready at C:/Users/hlepnik/AppData/Local/Hyprora/state/wallpaper/default.png
+2026-12-16 22:50:47.418 INFO [default] [App] QML import paths: C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml-imports; C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/build/qml
+2026-12-16 22:50:47.507 INFO [default] [PanelManager] started, monitorMode=all
+2026-12-16 22:50:47.507 INFO [default] [PanelManager] screens=1
+2026-12-16 22:50:47.507 INFO [default] [PanelManager] screen name="\\.\DISPLAY1" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true
+2026-12-16 22:50:47.530 INFO [default] [WindowsInfo] watchFile: C:/Users/hlepnik/AppData/Local/Hyprora/state/wallpaper/path.txt (normalized C:/Users/hlepnik/AppData/Local/Hyprora/state/wallpaper/path.txt)
+2026-12-16 22:50:47.530 INFO [default] [WindowsInfo] watching dir: C:/Users/hlepnik/AppData/Local/Hyprora/state/wallpaper -> 1
+2026-12-16 22:50:47.530 INFO [default] [PanelManager] created background for screen name="\\.\DISPLAY1" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true
+2026-12-16 22:50:48.356 WARN [default] file:///C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml-imports/Quickshell/Widgets/IconImage.qml:18:5: QML QQuickImage: Failed to get image from provider: image://winicon/C%3A%2FUsers%2Fhlepnik%2FAppData%2FLocal%2FPrograms%2F%40codebufffreebuff-desktop%2FFreebuff.exe
+2026-12-16 22:50:48.359 WARN [default] file:///C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml-imports/Quickshell/Widgets/IconImage.qml:18:5: QML QQuickImage: Failed to get image from provider: image://winicon/C%3A%2FProgram Files %28x86%29%2FSteam%2Fsteam.exe
+2026-12-16 22:50:48.363 WARN [default] file:///C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml-imports/Quickshell/Widgets/IconImage.qml:18:5: QML QQuickImage: Failed to get image from provider: image://winicon/C%3A%2FProgram Files%2FFlyFrogLLC%2FHapp%2FHapp.exe
+2026-12-16 22:50:48.368 WARN [default] file:///C:/Users/hlepnik/Documents/hyperstackWIN/hyprora-windows/windows/qml-imports/Quickshell/Widgets/IconImage.qml:18:5: QML QQuickImage: Failed to get image from provider: image://winicon/C%3A%2FWINDOWS%2Fexplorer.exe
+2026-12-16 22:50:48.385 INFO [default] [PanelManager] created panel for screen name="\\.\DISPLAY1" geometry=(0,0 1920x1080) availableGeometry=(0,0 1920x1032) dpr=1.00 logicalDpi=96.00 physicalDpi=90.09 primary=true (panelCount=1)
+2026-12-16 22:50:48.390 INFO [default] [PanelManager] sync done mode=all screens=1 panels=1
+2026-12-16 22:50:48.390 INFO [default] [App] ready, visible shell windows=1 backgrounds=1
+2026-12-16 22:50:48.390 INFO [default] [App] panel check hwndStyles ex=0x8080088 style=0x96000000 tool=true topmost=true noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x1080)
+2026-12-16 22:50:48.391 INFO [default] [App] background check hwndStyles ex=0x80800a0 style=0x96000000 tool=true topmost=false noactivate=true appWindow=false caption=false thickFrame=false dpi=96 dpiScale=1.00 awareness=per-monitor-aware-v2 perMonitorV2=true physicalRect=(0,0 1920x1080)
+2026-12-16 22:50:48.393 WARN [qml] Unable to load taskbar preferences: SyntaxError: JSON.parse: Parse error

@@ -8,7 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
-find_package(Qt6 6.12.1 REQUIRED COMPONENTS Core Gui Qml Quick Test ShaderTools)
+find_package(Qt6 6.12.1 REQUIRED COMPONENTS Core Gui Qml Quick Svg Test ShaderTools)
 
 qt_standard_project_setup(REQUIRES 6.12)
 
@@ -282,6 +282,32 @@ qt_add_resources(Hyprora "hyprstack_assets"
         "${HYPRORA_KURUKURU_GIF}"
 )
 
+# Hyprora branding: the user-provided SVG icon stays the primary source
+# (embedded verbatim and rendered into the application/window icon at runtime)
+# and the wallpaper is the pixel-exact PNG decode of ../hyprora-wallpaper.webp
+# (the Qt runtime has no WebP image plugin, so the lossless PNG is bundled as
+# the default wallpaper resource).  windows/resources/windows/hyprora.ico is
+# rendered from the same SVG at 16..256 px for the executable resource.
+set(HYPRORA_ICON_SVG "${CMAKE_CURRENT_SOURCE_DIR}/../icon_hyprora.svg")
+set(HYPRORA_WALLPAPER_SRC "${CMAKE_CURRENT_SOURCE_DIR}/../hyprora-wallpaper.webp")
+set(HYPRORA_WALLPAPER_PNG "${CMAKE_CURRENT_SOURCE_DIR}/resources/branding/hyprora-wallpaper.png")
+set(HYPRORA_ICON_ICO "${CMAKE_CURRENT_SOURCE_DIR}/resources/windows/hyprora.ico")
+foreach(branding_file "${HYPRORA_ICON_SVG}" "${HYPRORA_WALLPAPER_SRC}" "${HYPRORA_WALLPAPER_PNG}" "${HYPRORA_ICON_ICO}")
+    if(NOT EXISTS "${branding_file}")
+        message(FATAL_ERROR "Missing Hyprora branding asset: ${branding_file}")
+    endif()
+endforeach()
+set_source_files_properties("${HYPRORA_ICON_SVG}" PROPERTIES
+    QT_RESOURCE_ALIAS "icon_hyprora.svg")
+set_source_files_properties("${HYPRORA_WALLPAPER_PNG}" PROPERTIES
+    QT_RESOURCE_ALIAS "hyprora-wallpaper.png")
+qt_add_resources(Hyprora "hyprora_branding"
+    PREFIX "/branding"
+    FILES
+        "${HYPRORA_ICON_SVG}"
+        "${HYPRORA_WALLPAPER_PNG}"
+)
+
 target_include_directories(Hyprora PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/qml"
@@ -301,6 +327,7 @@ target_link_libraries(Hyprora PRIVATE
     Qt6::Gui
     Qt6::Qml
     Qt6::Quick
+    Qt6::Svg
     user32
     shell32
     ole32
@@ -346,7 +373,15 @@ target_link_libraries(test_panelwindow PRIVATE
 )
 
 set_target_properties(test_panelwindow PROPERTIES WIN32_EXECUTABLE FALSE)
-add_test(NAME test_panelwindow COMMAND test_panelwindow)
+# The test executable is not covered by the windeployqt step that provisions
+# Hyprora.exe, so without Qt's bin directory on PATH it dies at loader time
+# with 0xc0000135 (STATUS_DLL_NOT_FOUND) before QTest even starts.  Wrap the
+# command in `cmake -E env` instead of ENVIRONMENT_MODIFICATION, which this
+# toolchain's ctest rejects.
+add_test(NAME test_panelwindow
+    COMMAND "${CMAKE_COMMAND}" -E env
+        "PATH=$<TARGET_FILE_DIR:Qt6::Core>;$ENV{PATH}"
+        "$<TARGET_FILE:test_panelwindow>")
 
 # resources/windows/app.manifest is listed among the target sources on purpose:
 # Qt then uses it as the application manifest instead of generating a default.
