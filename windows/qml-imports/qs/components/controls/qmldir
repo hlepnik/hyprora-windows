@@ -1,0 +1,3 @@
+﻿module qs.components.controls
+ButtonBase 1.0 ButtonBase.qml
+IconButton 1.0 IconButton.qml

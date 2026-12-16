@@ -1,0 +1,47 @@
+boot pixel=(300,880): 42,42,55
+--- set aurora ---
+--- aurora pixel timeline at (300,880) (12 distinct) ---
+  t=18ms rgb=(42,42,55)
+  t=144ms rgb=(42,44,56)
+  -> saved transition-boot-to-aurora at t=217ms
+  t=238ms rgb=(30,90,103)
+  t=257ms rgb=(29,94,107)
+  t=270ms rgb=(27,95,109)
+  t=282ms rgb=(27,97,111)
+  t=302ms rgb=(27,99,112)
+  t=312ms rgb=(26,99,113)
+  t=331ms rgb=(27,100,114)
+  t=351ms rgb=(26,100,114)
+  t=379ms rgb=(26,101,115)
+aurora pixel: 26,101,115
+--- set sunset ---
+--- sunset pixel timeline at (300,880) (14 distinct) ---
+  t=3ms rgb=(26,101,115)
+  t=178ms rgb=(29,100,114)
+  -> saved transition-aurora-to-sunset at t=232ms
+  t=242ms rgb=(97,86,82)
+  t=262ms rgb=(111,83,76)
+  t=272ms rgb=(118,82,72)
+  t=291ms rgb=(126,80,68)
+  t=304ms rgb=(131,79,66)
+  t=323ms rgb=(136,79,64)
+  t=332ms rgb=(136,78,63)
+  t=353ms rgb=(139,78,62)
+  t=365ms rgb=(140,78,62)
+  t=384ms rgb=(141,77,61)
+  t=416ms rgb=(142,77,61)
+sunset pixel: 142,77,61
+--- set tokyo ---
+powershell : Move-Item : Cannot create a file when that file already exists.
+At line:1 char:1
++ powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\hlepnik\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Move-Item : Can...already exists.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+At C:\Users\hlepnik\AppData\Local\Temp\opencode\p1wall2.ps1:62 char:5
++     Move-Item -Force -Path $tmp -Destination (Join-Path $stateDir 'pa ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : WriteError: (C:\Users\hlepni...lpaper\path.txt:FileInfo) [Move-Item], IOException
+    + FullyQualifiedErrorId : MoveFileInfoItemIOError,Microsoft.PowerShell.Commands.MoveItemCommand
+ 

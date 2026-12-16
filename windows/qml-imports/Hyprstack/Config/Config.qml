@@ -111,5 +111,61 @@ QtObject {
 
     readonly property QtObject general: QtObject {
         property string language: "ru_RU"
+        property real sessionGifSpeed: 0.7
+    }
+
+    // Upstream sessionconfig.hpp defaults: the session drawer (power button)
+    // commands use the same names on Windows; SessionManager maps them to
+    // the native Win32 session actions.
+    readonly property QtObject session: QtObject {
+        property bool enabled: true
+        property int dragThreshold: 30
+        property bool vimKeybinds: false
+        readonly property QtObject icons: QtObject {
+            property string logout: "logout"
+            property string shutdown: "power_settings_new"
+            property string hibernate: "downloading"
+            property string reboot: "cached"
+        }
+        readonly property QtObject commands: QtObject {
+            property var logout: ["logout"]
+            property var shutdown: ["poweroff"]
+            property var hibernate: ["hibernate"]
+            property var reboot: ["reboot"]
+        }
+    }
+
+    readonly property QtObject background: QtObject {
+        property bool enabled: true
+        property bool wallpaperEnabled: true
+        readonly property QtObject desktopClock: QtObject {
+            property bool enabled: false
+            property real scale: 1.0
+            property string position: "bottom-right"
+            property bool invertColors: false
+            readonly property QtObject background: QtObject {
+                property bool enabled: false
+                property real opacity: 0.7
+                property bool blur: true
+            }
+            readonly property QtObject shadow: QtObject {
+                property bool enabled: true
+                property real opacity: 0.7
+                property real blur: 0.4
+            }
+        }
+        readonly property QtObject visualiser: QtObject {
+            property bool enabled: false
+            property bool autoHide: true
+            property bool blur: false
+            property real rounding: 1
+            property real spacing: 1
+        }
+    }
+
+    readonly property QtObject paths: QtObject {
+        // Bundled from the read-only upstream shell/assets (see CMakeLists).
+        property string sessionGif: "qrc:/assets/kurukuru.gif"
+        property string home: ""
     }
 }

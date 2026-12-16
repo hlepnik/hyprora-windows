@@ -1,9 +1,18 @@
 // Windows adapter for qs.services.Hypr.  The original service talks to
-// Hyprland's IPC; on Windows there is no tiling compositor.  This adapter
-// presents the same object model consumed by the original bar QML:
-// monitors, per-monitor workspaces, toplevels, the focused window (from the
-// Win32 foreground-window poller in WindowsInfo) and the indicator state.
-// Workspace focus switching is local UI state; it does not move real windows.
+// Hyprland's IPC; on Windows there is no tiling compositor, so this adapter
+// maps the same object model onto real Win32 data:
+//   - monitors come from the QScreen list;
+//   - toplevels are the real visible top-level windows enumerated by
+//     WindowsInfo.windows (title/class/pid/HWND, bounds, minimized state);
+//   - windows on the current virtual desktop live on the active workspace of
+//     the primary monitor, windows on other desktops are kept in the global
+//     toplevel list but not shown on the active workspace;
+//   - focusWorkspace()/stepWorkspace() switch the real Windows virtual
+//     desktop with Win+Ctrl+Left/Right when the monitor is the focused one.
+//     Windows has no arbitrary workspace addressing, so a direct jump issues
+//     the corresponding number of desktop steps (bounded by the desktop count
+//     by Windows itself).
+// Special workspaces do not exist on Windows, so toggleSpecial() is a no-op.
 pragma Singleton
 
 import QtQuick
@@ -15,16 +24,17 @@ Singleton {
     readonly property bool usingLua: false
     readonly property bool perMonitorWorkspaces: true
     readonly property int workspaceCount: 10
-    property bool stacking: false
-    property real stackingProgress: 0.0
+    property bool stacking: WindowsInfo.env("HYPRORA_STACKING") === "1"
+    property real stackingProgress: stacking ? 1 : 0
 
     readonly property bool capsLock: WindowsInfo.capsLock
     readonly property bool numLock: WindowsInfo.numLock
     readonly property string kbLayout: WindowsInfo.keyboardLayout || "EN"
+    property var taskTargets: ({})
+    signal configReloaded()
 
-    // Local, per-monitor selected workspace index (1-based).  Windows has no
-    // virtual-desktop bridge yet, so clicking a workspace only moves the
-    // active indicator; the real foreground window stays on local index 1.
+    // Local, per-monitor selected workspace index (1-based).  On the focused
+    // monitor it tracks the active Windows virtual desktop.
     property var activeByMonitor: ({})
 
     readonly property var _state: buildState()
@@ -38,26 +48,27 @@ Singleton {
     }
     readonly property var focusedWorkspace: focusedMonitor ? focusedMonitor.activeWorkspace : null
     readonly property int activeWsId: focusedWorkspace?.id ?? 1
-    readonly property var activeToplevel: toplevels.values.length > 0 ? toplevels.values[0] : null
+    readonly property var activeToplevel: {
+        const ws = focusedWorkspace;
+        const list = ws?.toplevels?.values ?? [];
+        return list.find(t => t._window?.focused) ?? list.find(t => !t._window?.minimized) ?? null;
+    }
+
+    Timer {
+        id: desktopRefresh
+        interval: 380
+        onTriggered: WindowsInfo.refresh()
+    }
 
     function buildState() {
         const screens = WindowsInfo.screens ?? [];
-        const title = WindowsInfo.activeWindowTitle ?? "";
-        const windowClass = WindowsInfo.activeWindowClass ?? "";
-        const pid = WindowsInfo.activeWindowPid ?? 0;
-        const address = WindowsInfo.activeWindowAddress ?? "";
-
-        const top = {
-            title,
-            address,
-            pid,
-            lastIpcObject: ({ class: windowClass }),
-            tags: [],
-            workspace: null
-        };
+        const winList = WindowsInfo.windows ?? [];
+        const stack = root.stacking;
+        const progress = stack ? 1 : 0;
 
         const wsList = [];
         const monList = [];
+        const allToplevels = [];
 
         for (let idx = 0; idx < screens.length; ++idx) {
             const screen = screens[idx];
@@ -81,50 +92,63 @@ Singleton {
 
             for (let local = 1; local <= root.workspaceCount; ++local) {
                 const id = base + local;
-                const hasWindow = idx === 0 && local === 1;
                 const ws = {
                     id,
                     name: String(local),
                     monitor: mon,
-                    toplevels: ({ values: hasWindow ? [top] : [] }),
-                    lastIpcObject: ({ windows: hasWindow ? 1 : 0, specialWorkspace: ({ name: "", id: 0 }) }),
+                    toplevels: ({ values: [] }),
+                    lastIpcObject: ({ windows: 0, specialWorkspace: ({ name: "", id: 0 }) }),
                     activeWorkspace: null
                 };
                 mon._workspaces.push(ws);
                 wsList.push(ws);
-                if (hasWindow) {
-                    top.workspace = ws;
-                    mon.toplevels.values.push(top);
-                }
             }
             mon.activeWorkspace = mon._workspaces[localActive - 1];
-            delete mon._workspaces;
             monList.push(mon);
         }
 
-        if (monList.length === 0) {
-            const ws = {
-                id: 1, name: "1", monitor: null,
-                toplevels: ({ values: [top] }),
-                lastIpcObject: ({ windows: 1, specialWorkspace: ({ name: "", id: 0 }) }),
-                activeWorkspace: null
+        // Map real windows to workspaces.  Only the primary monitor has a
+        // virtual-desktop mapping; windows on the current desktop belong to
+        // its active workspace.
+        for (let wIdx = 0; wIdx < winList.length; ++wIdx) {
+            const w = winList[wIdx];
+            const ws = monList.length > 0 ? monList[0].activeWorkspace : null;
+            const focusOrder = Number(w.focusOrder ?? 0);
+            const toplevel = {
+                title: w.title,
+                address: w.address,
+                pid: w.pid,
+                stableId: w.address,
+                appId: w.appId ?? String(w.class ?? "").toLowerCase(),
+                lastIpcObject: ({
+                    class: w.class,
+                    appId: w.appId ?? String(w.class ?? "").toLowerCase(),
+                    title: w.title,
+                    focusHistoryID: focusOrder > 0 ? (1000000 - focusOrder) : -1
+                }),
+                tags: [],
+                workspace: null,
+                _window: w
             };
-            top.workspace = ws;
-            wsList.push(ws);
-            const mon = {
-                id: 0, name: "primary", x: 0, y: 0, width: 1920, height: 1080, focused: true,
-                activeWorkspace: ws,
-                lastIpcObject: ({ specialWorkspace: ({ name: "", id: 0, address: "" }) }),
-                toplevels: ({ values: [top] })
-            };
-            ws.monitor = mon;
-            monList.push(mon);
+            allToplevels.push(toplevel);
+            if (ws && (w.currentDesktop ?? true)) {
+                toplevel.workspace = ws;
+                ws.toplevels.values.push(toplevel);
+                ws.lastIpcObject.windows = ws.toplevels.values.length;
+                monList[0].toplevels.values.push(toplevel);
+            }
+        }
+
+        for (const mon of monList) {
+            delete mon._workspaces;
         }
 
         return {
             monitors: ({ values: monList }),
             workspaces: ({ values: wsList }),
-            toplevels: ({ values: [top] })
+            toplevels: ({ values: allToplevels }),
+            stacking: stack,
+            stackingProgress: progress
         };
     }
 
@@ -137,11 +161,11 @@ Singleton {
 
     function activeToplevelFor(screen: var): var {
         const mon = monitorFor(screen);
-        if (!mon || mon.id !== 0)
+        if (!mon)
             return null;
-        if (mon.activeWorkspace?.id !== 1)
-            return null;
-        return activeToplevel;
+        const ws = mon.activeWorkspace;
+        const list = ws?.toplevels?.values ?? [];
+        return list.find(t => t._window?.focused && !t._window?.minimized) ?? null;
     }
 
     function workspaceBase(monitor: var): int {
@@ -174,35 +198,146 @@ Singleton {
         return found.toplevels.values.filter(t => !isToplevelIgnored(t, ignoredTags));
     }
 
-    function hasFullscreen(workspace: var): bool {
-        return false;
+    function clientData(toplevel: var): var {
+        if (!toplevel || !toplevel._window)
+            return null;
+        const ws = toplevel.workspace;
+        return {
+            address: toplevel.address,
+            stableId: toplevel.stableId ?? toplevel.address,
+            class: toplevel.lastIpcObject?.appId ?? toplevel.lastIpcObject?.class ?? "",
+            title: toplevel.title,
+            pid: toplevel.pid,
+            workspace: ws ? ({ id: ws.id, name: ws.name }) : null,
+            monitor: 0,
+            at: [toplevel._window.x ?? 0, toplevel._window.y ?? 0],
+            size: [toplevel._window.width ?? 0, toplevel._window.height ?? 0],
+            mapped: true,
+            hidden: false,
+            floating: false,
+            minimized: toplevel._window.minimized ?? false,
+            maximized: toplevel._window.maximized ?? false,
+            fullscreen: (toplevel._window.fullscreen ?? false) ? 2 : 0,
+            focused: toplevel._window.focused ?? false,
+            _window: toplevel._window
+        };
     }
 
-    function focusWorkspace(ws: int, monitor: var): void {
+    function hasFullscreen(workspace: var): bool {
+        if (!workspace)
+            return false;
+        const list = workspace.toplevels?.values ?? [];
+        return list.some(t => {
+            const w = t?._window;
+            return !!w && w.fullscreen && !w.minimized && (w.currentDesktop ?? true);
+        });
+    }
+
+    function isMinimized(toplevel: var): bool {
+        return toplevel?._window?.minimized ?? false;
+    }
+
+    function isMaximized(toplevel: var): bool {
+        return toplevel?._window?.maximized ?? false;
+    }
+
+    function windowState(toplevel: var): var {
+        return {
+            minimized: { animating: false },
+            maximized: { animating: false },
+            focused: toplevel?._window?.focused ?? false
+        };
+    }
+
+    function taskWindows(screen: var): var {
+        const mon = monitorFor(screen);
+        if (!mon)
+            return [];
+        const list = mon.toplevels?.values ?? [];
+        return list.slice();
+    }
+
+    function setTaskTargets(screenName: string, targets: var): void {
+        const next = Object.assign({}, taskTargets);
+        next[screenName] = targets;
+        taskTargets = next;
+    }
+
+    function windowAction(operation: string, window: var): void {
+        const address = window?.address ?? window?._window?.address ?? window;
+        if (!address)
+            return;
+        if (operation === "close") {
+            WindowsInfo.closeWindow(address);
+        } else if (operation === "minimize") {
+            WindowsInfo.minimizeWindow(address);
+        } else if (operation === "maximize") {
+            WindowsInfo.maximizeWindow(address);
+        } else if (operation === "activate") {
+            WindowsInfo.focusWindow(address);
+        } else if (operation === "task-click") {
+            const w = window?._window ?? window;
+            if (w?.focused && !w?.minimized)
+                WindowsInfo.minimizeWindow(address);
+            else
+                WindowsInfo.focusWindow(address);
+        } else {
+            WindowsInfo.focusWindow(address);
+        }
+        desktopRefresh.restart();
+        Qt.callLater(() => WindowsInfo.refresh());
+    }
+
+    function focusWorkspace(ws: var, monitor: var): void {
         const mon = monitor ?? focusedMonitor;
         if (!mon)
             return;
+        const numeric = Number(typeof ws === "object" && ws !== null ? ws.id : ws);
+        if (!Number.isFinite(numeric))
+            return;
+        const base = workspaceBase(mon);
+        const local = Math.max(1, Math.min(workspaceCount, Math.round(numeric) - base));
+        const name = mon.name;
+        const current = Number(activeByMonitor[name] ?? 1);
+        if (mon.id === 0) {
+            const delta = local - current;
+            if (delta !== 0)
+                WindowsInfo.switchDesktop(delta);
+        }
         const next = Object.assign({}, activeByMonitor);
-        next[mon.name] = ((ws - 1) % workspaceCount) + 1;
+        next[name] = local;
         activeByMonitor = next;
+        if (mon.id === 0)
+            desktopRefresh.restart();
     }
 
     function toggleSpecial(name: string): void {
+        // Windows has no special workspaces; kept as an API no-op.
     }
 
     function stepWorkspace(delta: int, monitor: var): void {
         const mon = monitor ?? focusedMonitor;
-        if (!mon)
+        if (!mon || delta === 0)
             return;
-        const current = Number(activeByMonitor[mon.name] ?? 1);
-        const next = ((current - 1 + delta + workspaceCount) % workspaceCount) + 1;
-        if (next === current)
+        const name = mon.name;
+        const current = Number(activeByMonitor[name] ?? 1);
+        const target = current + delta;
+        // Do not wrap the local index past the real desktop boundaries on the
+        // focused monitor; Windows itself will refuse to move past the first
+        // or last virtual desktop, so the local index must stay in sync.
+        const nextLocal = Math.max(1, Math.min(workspaceCount, target));
+        if (nextLocal === current)
             return;
-        const map = Object.assign({}, activeByMonitor);
-        map[mon.name] = next;
-        activeByMonitor = map;
+        if (mon.id === 0)
+            WindowsInfo.switchDesktop(nextLocal - current);
+        const next = Object.assign({}, activeByMonitor);
+        next[name] = nextLocal;
+        activeByMonitor = next;
+        if (mon.id === 0)
+            desktopRefresh.restart();
     }
 
     function dispatch(command: string): void {
+        // Hyprland dispatchers do not exist on Windows.
     }
 }

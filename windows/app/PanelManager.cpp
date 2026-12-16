@@ -3,7 +3,8 @@
 
 #include "app/PanelManager.h"
 
-#include "platform/windows/qml/PanelWindow.h"
+#include "platform/windows/qml/BackgroundWindow.h"
+#include "platform/windows/qml/OverlayWindow.h"
 
 #include <QDebug>
 #include <QGuiApplication>
@@ -31,6 +32,8 @@ PanelManager::~PanelManager()
     shutdown();
     delete m_component;
     m_component = nullptr;
+    delete m_backgroundComponent;
+    m_backgroundComponent = nullptr;
 }
 
 QString PanelManager::describeScreen(QScreen *screen)
@@ -86,6 +89,19 @@ bool PanelManager::start()
         return false;
     }
 
+    m_backgroundComponent = new QQmlComponent(m_engine, this);
+    m_backgroundComponent->loadFromModule(QStringLiteral("Hyprora.Ui"), QStringLiteral("BackgroundSurface"));
+    if (m_backgroundComponent->isError()) {
+        for (const QQmlError &error : m_backgroundComponent->errors())
+            qCritical().noquote() << QStringLiteral("[PanelManager] background QML load error: %1").arg(error.toString());
+        return false;
+    }
+    if (!m_backgroundComponent->isReady()) {
+        qCritical().noquote() << QStringLiteral("[PanelManager] background component is not ready (status=%1)")
+                                     .arg(static_cast<int>(m_backgroundComponent->status()));
+        return false;
+    }
+
     m_started = true;
     qInfo().noquote() << QStringLiteral("[PanelManager] started, monitorMode=%1")
                              .arg(m_monitorMode == MonitorMode::Primary ? QStringLiteral("primary") : QStringLiteral("all"));
@@ -108,13 +124,24 @@ void PanelManager::shutdown()
         destroyEntry(m_entries.size() - 1);
 }
 
-QList<PanelWindow *> PanelManager::panels() const
+QList<OverlayWindow *> PanelManager::panels() const
 {
-    QList<PanelWindow *> result;
+    QList<OverlayWindow *> result;
     result.reserve(m_entries.size());
     for (const Entry &entry : m_entries) {
         if (entry.panel)
             result.append(entry.panel);
+    }
+    return result;
+}
+
+QList<BackgroundWindow *> PanelManager::backgrounds() const
+{
+    QList<BackgroundWindow *> result;
+    result.reserve(m_entries.size());
+    for (const Entry &entry : m_entries) {
+        if (entry.background)
+            result.append(entry.background);
     }
     return result;
 }
@@ -188,7 +215,11 @@ void PanelManager::syncPanels()
     }
 
     for (QScreen *screen : desired) {
-        if (indexForScreen(screen) < 0)
+        const int index = indexForScreen(screen);
+        if (index < 0 || !m_entries.at(index).background)
+            createBackground(screen);
+        const int panelIndex = indexForScreen(screen);
+        if (panelIndex < 0 || !m_entries.at(panelIndex).panel)
             createPanel(screen);
     }
 
@@ -199,18 +230,61 @@ void PanelManager::syncPanels()
                .arg(m_entries.size());
 }
 
-PanelWindow *PanelManager::createPanel(QScreen *screen)
+BackgroundWindow *PanelManager::createBackground(QScreen *screen)
+{
+    if (!m_backgroundComponent || !screen)
+        return nullptr;
+
+    const int existingIndex = indexForScreen(screen);
+    if (existingIndex >= 0 && m_entries.at(existingIndex).background) {
+        qWarning().noquote() << QStringLiteral("[PanelManager] background already exists for screen %1").arg(screen->name());
+        return m_entries.at(existingIndex).background;
+    }
+
+    QVariantMap initialProperties;
+    initialProperties.insert(QStringLiteral("targetScreen"), QVariant::fromValue(screen));
+    QObject *object = m_backgroundComponent->createWithInitialProperties(initialProperties);
+    if (!object) {
+        qCritical().noquote() << QStringLiteral("[PanelManager] failed to create background for screen %1: %2")
+                                     .arg(screen->name(), m_backgroundComponent->errorString());
+        return nullptr;
+    }
+
+    auto *background = qobject_cast<BackgroundWindow *>(object);
+    if (!background) {
+        qCritical().noquote() << QStringLiteral("[PanelManager] QML background root is not a BackgroundWindow for screen %1 (got %2)")
+                                     .arg(screen->name(), QString::fromLatin1(object->metaObject()->className()));
+        delete object;
+        return nullptr;
+    }
+
+    QQmlEngine::setObjectOwnership(background, QQmlEngine::CppOwnership);
+    if (existingIndex >= 0) {
+        m_entries[existingIndex].background = background;
+    } else {
+        m_entries.append(Entry{nullptr, background, screen});
+    }
+    qInfo().noquote() << QStringLiteral("[PanelManager] created background for screen %1")
+                             .arg(describeScreen(screen));
+
+    background->prepareForShow();
+    background->show();
+    return background;
+}
+
+OverlayWindow *PanelManager::createPanel(QScreen *screen)
 {
     if (!m_component || !screen)
         return nullptr;
 
-    if (indexForScreen(screen) >= 0) {
+    const int existingIndex = indexForScreen(screen);
+    if (existingIndex >= 0 && m_entries.at(existingIndex).panel) {
         qWarning().noquote() << QStringLiteral("[PanelManager] panel already exists for screen %1").arg(screen->name());
-        return m_entries.at(indexForScreen(screen)).panel;
+        return m_entries.at(existingIndex).panel;
     }
 
     QVariantMap initialProperties;
-    initialProperties.insert(QStringLiteral("screen"), QVariant::fromValue(screen));
+    initialProperties.insert(QStringLiteral("targetScreen"), QVariant::fromValue(screen));
     QObject *object = m_component->createWithInitialProperties(initialProperties);
     if (!object) {
         qCritical().noquote() << QStringLiteral("[PanelManager] failed to create panel for screen %1: %2")
@@ -218,18 +292,22 @@ PanelWindow *PanelManager::createPanel(QScreen *screen)
         return nullptr;
     }
 
-    auto *panel = qobject_cast<PanelWindow *>(object);
+    auto *panel = qobject_cast<OverlayWindow *>(object);
     if (!panel) {
-        qCritical().noquote() << QStringLiteral("[PanelManager] QML root is not PanelWindow for screen %1")
-                                     .arg(screen->name());
+        qCritical().noquote() << QStringLiteral("[PanelManager] QML root is not a shell window for screen %1 (got %2)")
+                                     .arg(screen->name(), QString::fromLatin1(object->metaObject()->className()));
         delete object;
         return nullptr;
     }
 
     QQmlEngine::setObjectOwnership(panel, QQmlEngine::CppOwnership);
-    connect(panel, &PanelWindow::closeRequested, this, &PanelManager::quitRequested);
+    connect(panel, &OverlayWindow::closeRequested, this, &PanelManager::quitRequested);
 
-    m_entries.append(Entry{panel, screen});
+    if (existingIndex >= 0) {
+        m_entries[existingIndex].panel = panel;
+    } else {
+        m_entries.append(Entry{panel, nullptr, screen});
+    }
     qInfo().noquote() << QStringLiteral("[PanelManager] created panel for screen %1 (panelCount=%2)")
                              .arg(describeScreen(screen))
                              .arg(m_entries.size());
@@ -252,6 +330,13 @@ void PanelManager::destroyEntry(int index)
                    .arg(m_entries.size());
         entry.panel->hide();
         delete entry.panel;
+    }
+    if (entry.background) {
+        qInfo().noquote()
+            << QStringLiteral("[PanelManager] destroying background for screen %1")
+                   .arg(entry.screen ? entry.screen->name() : QStringLiteral("<removed>"));
+        entry.background->hide();
+        delete entry.background;
     }
 }
 

@@ -5,6 +5,7 @@
 
 #include "platform/windows/WindowStyle.h"
 
+#include <QCloseEvent>
 #include <QDebug>
 #include <QEvent>
 #include <QGuiApplication>
@@ -122,6 +123,14 @@ void PanelWindow::showEvent(QShowEvent *event)
     syncScreenConnections(screen());
     applyGeometry(QStringLiteral("show"));
     applyNativeStyle(QStringLiteral("show"));
+}
+
+void PanelWindow::closeEvent(QCloseEvent *event)
+{
+    QQuickWindow::closeEvent(event);
+    // A clean window close (WM_CLOSE / Alt+F4 on the panel, or an automated
+    // harness closing the host window) asks the application to quit.
+    emit closeRequested();
 }
 
 bool PanelWindow::event(QEvent *event)

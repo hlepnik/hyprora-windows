@@ -40,6 +40,12 @@ struct PanelWindowStyleInfo
 // window. Only call this with the HWND of Hyprora's own panel window.
 bool applyPanelWindowStyle(void *nativeHandle, QString *errorMessage = nullptr);
 
+// Applies WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT |
+// WS_EX_LAYERED and parks the window at the bottom of the normal z-order
+// (above the desktop, below application windows). Only call this with the
+// HWND of Hyprora's own background window.
+bool applyBackgroundWindowStyle(void *nativeHandle, QString *errorMessage = nullptr);
+
 PanelWindowStyleInfo queryPanelWindowStyle(void *nativeHandle);
 
 QString describeStyleInfo(const PanelWindowStyleInfo &info);

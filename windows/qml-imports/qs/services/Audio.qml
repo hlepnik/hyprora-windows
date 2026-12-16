@@ -10,8 +10,8 @@ import Hyprstack.Config
 Singleton {
     id: root
 
-    property bool muted: false
-    property real volume: 0.5
+    readonly property bool muted: WindowsInfo.muted
+    readonly property real volume: WindowsInfo.volumePercent / 100
     property bool sourceMuted: false
     property real sourceVolume: 0.5
     property bool visualiserAvailable: false
@@ -20,8 +20,8 @@ Singleton {
     property var streams: []
 
     function setVolume(newVolume: real): void {
-        root.muted = false;
-        root.volume = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
+        const clamped = Math.max(0, Math.min(GlobalConfig.services.maxVolume, newVolume));
+        WindowsInfo.setVolumePercent(Math.round(clamped * 100));
     }
 
     function incrementVolume(amount: real): void {
@@ -30,6 +30,15 @@ Singleton {
 
     function decrementVolume(amount: real): void {
         setVolume(volume - (amount || GlobalConfig.services.audioIncrement));
+    }
+
+    function toggleMute(): void {
+        WindowsInfo.toggleMute();
+    }
+
+    function setMuted(muted: bool): void {
+        if (WindowsInfo.muted !== muted)
+            WindowsInfo.toggleMute();
     }
 
     function setSourceVolume(newVolume: real): void {

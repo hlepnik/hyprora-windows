@@ -4,8 +4,10 @@
 #include "app/Application.h"
 
 #include "app/PanelManager.h"
+#include "platform/hyprstack/compat/WindowsServices.h"
 #include "platform/windows/WindowStyle.h"
-#include "platform/windows/qml/PanelWindow.h"
+#include "platform/windows/qml/BackgroundWindow.h"
+#include "platform/windows/qml/OverlayWindow.h"
 
 #include <QCoreApplication>
 #include <QDebug>
@@ -88,6 +90,9 @@ bool Application::initialize()
     registerBundledFonts();
 
     m_engine = new QQmlEngine(this);
+    // Icons extracted from Windows executables/shortcuts for the taskbar and
+    // launcher: image://winicon/<percent-encoded path>.
+    m_engine->addImageProvider(QStringLiteral("winicon"), new WindowsIconProvider());
     // Original Hyprstack QML modules (patched minimally for Windows) live in
     // windows/qml-imports; the compiled C++ QML modules (Quickshell,
     // Hyprstack.Components, M3Shapes) land in the build qml/ directory.
@@ -112,11 +117,19 @@ bool Application::initialize()
         return false;
     }
 
-    const QList<PanelWindow *> panels = m_panelManager->panels();
-    qInfo().noquote() << QStringLiteral("[App] ready, visible panels=%1").arg(panels.size());
-    for (PanelWindow *panel : panels) {
+    const QList<OverlayWindow *> panels = m_panelManager->panels();
+    const QList<BackgroundWindow *> backgrounds = m_panelManager->backgrounds();
+    qInfo().noquote() << QStringLiteral("[App] ready, visible shell windows=%1 backgrounds=%2")
+                             .arg(panels.size())
+                             .arg(backgrounds.size());
+    for (OverlayWindow *panel : panels) {
         const auto info = Platform::Windows::queryPanelWindowStyle(reinterpret_cast<void *>(panel->winId()));
         qInfo().noquote() << QStringLiteral("[App] panel check %1")
+                                 .arg(Platform::Windows::describeStyleInfo(info));
+    }
+    for (BackgroundWindow *background : backgrounds) {
+        const auto info = Platform::Windows::queryPanelWindowStyle(reinterpret_cast<void *>(background->winId()));
+        qInfo().noquote() << QStringLiteral("[App] background check %1")
                                  .arg(Platform::Windows::describeStyleInfo(info));
     }
     return true;

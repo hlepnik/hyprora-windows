@@ -8,7 +8,8 @@
 #include <QPointer>
 #include <QString>
 
-class PanelWindow;
+class BackgroundWindow;
+class OverlayWindow;
 class QQmlComponent;
 class QQmlEngine;
 class QScreen;
@@ -45,7 +46,8 @@ public:
     void shutdown();
 
     int panelCount() const { return m_entries.size(); }
-    QList<PanelWindow *> panels() const;
+    QList<OverlayWindow *> panels() const;
+    QList<BackgroundWindow *> backgrounds() const;
 
     static QString describeScreen(QScreen *screen);
 
@@ -62,16 +64,19 @@ private slots:
 private:
     struct Entry
     {
-        QPointer<PanelWindow> panel;
+        QPointer<OverlayWindow> panel;
+        QPointer<BackgroundWindow> background;
         QPointer<QScreen> screen;
     };
 
-    PanelWindow *createPanel(QScreen *screen);
+    OverlayWindow *createPanel(QScreen *screen);
+    BackgroundWindow *createBackground(QScreen *screen);
     void destroyEntry(int index);
     int indexForScreen(QScreen *screen) const;
 
     QQmlEngine *m_engine = nullptr;
     QQmlComponent *m_component = nullptr;
+    QQmlComponent *m_backgroundComponent = nullptr;
     MonitorMode m_monitorMode = MonitorMode::All;
     QList<Entry> m_entries;
     bool m_started = false;

@@ -3,42 +3,109 @@
 
 import QtQuick
 import Quickshell
+import Hyprstack.Blobs
+import Hyprstack.Config
+import qs.components
 import qs.services
 import qs.modules.bar
 import qs.modules.bar.popouts as BarPopouts
+import qs.modules.session as Session
 
-// Root surface of a single Hyprora panel window (module Hyprora.Ui).
+// Root surface of a single Hyprora shell window (module Hyprora.Ui).
 //
-// Hosts the original Hyprstack bar (windows/qml-imports/qs/modules/bar/
-// BarWrapper.qml + Bar.qml) without visual changes.  This file is only the
-// Windows host: it maps the PanelWindow's QScreen to the Quickshell
-// ShellScreen wrapper, supplies the ScreenState created by the Windows
-// ShellState adapter, and drives the bar's pointer interaction.
+// Upstream Hyprstack draws the whole shell in one full-screen layer surface
+// (`modules/drawers/ContentWindow.qml`): a transparent window whose only
+// painted background is the SDF desktop frame (`BlobGroup` + `DesktopFrame`,
+// a `BlobInvertedRect` rendered by blob.frag) and whose input region is the
+// frame band plus the currently open panels/popouts.  The Windows port uses
+// the same composition: a full-screen transparent topmost OverlayWindow with
+// the original BlobGroup/BlobInvertedRect frame geometry, the original
+// BarWrapper/Bar, and a native window region (`maskFullScreen` minus the
+// rounded desktop hole) so clicks inside the frame reach the desktop while
+// the frame band and open panels stay interactive.
 //
-// P1 scope is the bar strip itself: pointer hover, workspace clicks (handled
-// by the original Workspaces.qml) and workspace scrolling (the same
-// BarWrapper.handleWheel path the upstream Interactions.qml uses).  Popouts
-// and drawers need a full-screen, click-through layer surface; this window is
-// only as tall as the bar, so BarPopouts.Wrapper keeps idle bookkeeping and
-// draws nothing yet.
-//
-// stackingProgress is driven by Hypr.stackingProgress.  Hyprland does not
-// exist on Windows, so the Hypr adapter keeps stacking=false (top bar) by
-// default; toggleStacking() is only a manual geometry check kept from P1.2.
-PanelWindow {
+// The 60 DIP PanelWindow class is kept untouched (and still unit-tested); the
+// actual shell window is full-screen because the frame, popouts and drawers
+// need the whole surface, exactly like the upstream layer surface.
+OverlayWindow {
     id: root
 
-    heightLogical: 60            // upstream Tokens contentWidth at top (40 + 10*2)
-    stackingHeightLogical: 40    // upstream stacking contentWidth (40)
-    stackingProgress: Hypr.stackingProgress
     color: "transparent"
 
-    readonly property var shellScreen: WindowsInfo.screenFor(root.screen)
+    // PanelManager passes the QScreen as `targetScreen`; OverlayWindow sizes
+    // itself to that screen's geometry in logical pixels.
+    readonly property var qscreen: root.targetScreen ?? root.screen
+    readonly property var shellScreen: WindowsInfo.screenFor(root.qscreen)
     readonly property var screenState: ShellState.forScreen(shellScreen)
 
     // Exposed for diagnostics and the manual acceptance harness.
     readonly property alias bar: barWrapper.content
+    readonly property alias panelsHost: interactionWrapper
     readonly property bool simulatedStacking: Hypr.stacking
+
+    // Mirrors the geometry inputs of the upstream ContentWindow.qml.
+    readonly property bool hasFullscreen: Hypr.hasFullscreen(Hypr.monitorFor(root.shellScreen)?.activeWorkspace)
+    property real fsTransitionProg: hasFullscreen ? 1 : 0
+
+    Behavior on fsTransitionProg {
+        Anim {}
+    }
+
+    onHasFullscreenChanged: {
+        if (root.screenState) {
+            root.screenState.launcher = false;
+            root.screenState.session = false;
+            root.screenState.dashboard = false;
+            root.screenState.sidebar = false;
+        }
+        popoutsHost.close();
+    }
+    // SDF joins are not exact; upstream offsets the inner hole by 2px to make
+    // sure nothing of the frame shows through at fullscreen.
+    readonly property real sdfBorderOffset: 2 * fsTransitionProg
+    readonly property color surfaceColour: Colours.tPalette.m3surface
+    readonly property real borderThickness: (Tiling.desktopFrame ? Config.border.thickness * Tokens.scale : 0)
+        * (1 - fsTransitionProg) * (1 - Hypr.stackingProgress)
+    readonly property real borderRounding: (Tiling.desktopFrame ? Config.border.rounding * Tokens.scale : 0)
+        * (1 - fsTransitionProg) * (1 - Hypr.stackingProgress)
+
+    // Input region: the whole screen minus the rounded desktop hole, plus the
+    // rectangles of every open panel/popout (they sit inside the hole, so they
+    // are added after the hole is subtracted).
+    maskFullScreen: true
+    maskSubtractRects: {
+        if (!Tiling.desktopFrame || root.width <= 0 || root.height <= 0)
+            return [];
+        const thickness = Math.max(0, root.borderThickness - root.sdfBorderOffset);
+        const top = Math.max(0, barWrapper.topInset - root.sdfBorderOffset);
+        const bottom = Math.max(0, barWrapper.bottomInset - root.sdfBorderOffset);
+        const holeWidth = root.width - thickness * 2;
+        const holeHeight = root.height - top - bottom;
+        if (holeWidth <= 0 || holeHeight <= 0)
+            return [];
+        // At fullscreen (fsTransitionProg == 1, bar height 0) thickness, top
+        // and bottom all reach 0, so the hole is the whole screen and the
+        // native region becomes empty: the overlay hides and stops rendering
+        // or intercepting input.  During the Behavioral Anim the frame and
+        // bar smoothly shrink/expand around the transition, like upstream.
+        return [{
+            x: thickness,
+            y: top,
+            width: holeWidth,
+            height: holeHeight,
+            radius: root.borderRounding
+        }];
+    }
+    maskRects: {
+        const rects = [];
+        // Session drawer (upstream Drawers/Panels.qml: right edge, vertically
+        // centred, slides in from the right).
+        if (session.visible && session.offsetScale < 1 && session.width > 0 && session.height > 0) {
+            rects.push(Qt.rect(session.x - 2, session.y - 2,
+                               session.width + 4, session.height + 4));
+        }
+        return rects;
+    }
 
     function toggleStacking(): void {
         Hypr.stacking = !Hypr.stacking;
@@ -51,49 +118,81 @@ PanelWindow {
     }
 
     onShellScreenChanged: syncPopouts()
-    Component.onCompleted: syncPopouts()
-
-    // Upstream paints the bar as the top band of the full-screen desktop
-    // frame (`ContentWindow.qml`: BlobGroup/DesktopFrame with
-    // `Colours.tPalette.m3surface`).  That frame is outside the P1 bar
-    // window, so the same opaque surface colour is painted here.  Within the
-    // bar height the frame is a plain full-width band; its rounded inner
-    // corners begin below the 60 DIP edge.
-    Rectangle {
-        anchors.fill: parent
-        color: Colours.tPalette.m3surface
+    Component.onCompleted: {
+        ShellState.shellRoot = root;
+        syncPopouts();
+        root.prepareForShow();
     }
 
     Item {
-        id: host
-
+        id: backgroundLayer
         anchors.fill: parent
+        opacity: root.surfaceColour.a
+
+        BlobGroup {
+            id: blobGroup
+
+            color: root.surfaceColour
+            smoothing: Config.border.smoothing * Tokens.scale
+        }
+
+        // Upstream `DesktopFrame`: the item extends 50px past the viewport so
+        // the outer rounded corners are off-screen; the inner hole is inset by
+        // the border thickness (sides) and the bar insets (top/bottom).
+        BlobInvertedRect {
+            id: desktopFrame
+
+            anchors.fill: parent
+            anchors.margins: -50
+            radius: root.borderRounding
+            borderLeft: root.borderThickness - anchors.margins - root.sdfBorderOffset
+            borderRight: root.borderThickness - anchors.margins - root.sdfBorderOffset
+            borderTop: barWrapper.topInset - anchors.margins - root.sdfBorderOffset
+            borderBottom: barWrapper.bottomInset - anchors.margins - root.sdfBorderOffset
+            group: blobGroup
+        }
+    }
+
+    Item {
+        id: interactionWrapper
+        anchors.fill: parent
+
         // Read by Bar.qml as `popouts.parent.hovered`.
         property bool hovered: false
 
-        // Mirrors the bar branch of the upstream Interactions.qml: it only
-        // owns wheel forwarding and the hover/leave bookkeeping.  Input still
-        // reaches the original MouseArea/StateLayer children; these handlers
-        // are passive.
-        HoverHandler {
-            id: barHover
+        BarWrapper {
+            id: barWrapper
 
-            onHoveredChanged: {
-                host.hovered = hovered;
-                if (hovered) {
-                    barWrapper.isHovered = true;
-                    popoutLeaveTimer.stop();
-                } else {
-                    popoutLeaveTimer.restart();
+            anchors.left: parent.left
+            anchors.right: parent.right
+
+            screen: root.shellScreen
+            screenState: root.screenState
+            popouts: popoutsHost
+            fullscreen: root.hasFullscreen
+
+            HoverHandler {
+                id: barHover
+
+                onHoveredChanged: {
+                    interactionWrapper.hovered = hovered;
+                    if (hovered) {
+                        barWrapper.isHovered = true;
+                        popoutLeaveTimer.stop();
+                    } else {
+                        popoutLeaveTimer.restart();
+                    }
                 }
             }
-        }
 
-        WheelHandler {
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            WheelHandler {
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
 
-            // WheelEvent exposes the position as x/y in the handler's parent.
-            onWheel: event => barWrapper.handleWheel(event.x, event.angleDelta)
+                // WheelEvent exposes the position as x/y in the handler's
+                // parent (the bar), matching the upstream Interactions.qml
+                // call into BarWrapper.handleWheel().
+                onWheel: event => barWrapper.handleWheel(event.x, event.angleDelta)
+            }
         }
 
         Timer {
@@ -115,25 +214,16 @@ PanelWindow {
             screen: root.shellScreen
         }
 
-        BarWrapper {
-            id: barWrapper
+        // Session drawer (upstream Drawers/Panels.qml: right edge, vertically
+        // centred).  Power.qml toggles `screenState.session`, exactly as in
+        // the original.
+        Session.Wrapper {
+            id: session
 
-            screen: root.shellScreen
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right
             screenState: root.screenState
-            popouts: popoutsHost
-            fullscreen: false
-        }
-    }
-
-    // The upstream power button opens the session drawer.  The session drawer
-    // is outside the P1 bar scope, so the Windows adapter asks the shell to
-    // shut down gracefully instead of leaving the prototype without an exit.
-    Connections {
-        target: ShellState
-
-        function onExitRequested(): void {
-            root.requestClose();
+            sidebarVisible: false
         }
     }
 }
-

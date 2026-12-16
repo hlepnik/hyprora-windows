@@ -56,6 +56,13 @@ QtObject {
         property real audioIncrement: 0.05
         property int sensorUnits: TemperatureUnit.Auto
         property int dataUnits: DataUnit.Binary
+        property bool smartScheme: true
+    }
+
+    readonly property QtObject paths: QtObject {
+        // Empty means the Windows default: <Pictures>/Wallpapers (see
+        // qs.utils.Paths); an explicit path or HYPRSTACK_WALLPAPERS_DIR wins.
+        property string wallpaperDir: ""
     }
 
     readonly property QtObject general: QtObject {

@@ -235,6 +235,9 @@ QtObject {
         sidebar: {
             width: 430 * scale
         },
+        session: {
+            button: 80 * scale
+        },
         utilities: {
             width: 430 * scale,
             toastWidth: 430 * scale

@@ -72,6 +72,60 @@ bool applyPanelWindowStyle(void *nativeHandle, QString *errorMessage)
     return true;
 }
 
+bool applyBackgroundWindowStyle(void *nativeHandle, QString *errorMessage)
+{
+    const auto fail = [errorMessage](const QString &message) {
+        if (errorMessage)
+            *errorMessage = message;
+        return false;
+    };
+
+    if (!nativeHandle)
+        return fail(QStringLiteral("native handle is null"));
+
+    HWND hwnd = static_cast<HWND>(nativeHandle);
+    if (!IsWindow(hwnd))
+        return fail(QStringLiteral("native handle is not a window"));
+
+    const LONG_PTR oldStyle = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    // WS_EX_LAYERED | WS_EX_TRANSPARENT together make the window click-through
+    // (Win32 hit-testing passes to the window underneath, e.g. desktop icons).
+    const LONG_PTR requiredStyle = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_LAYERED;
+    const LONG_PTR newStyle = (oldStyle | requiredStyle)
+        & ~static_cast<LONG_PTR>(WS_EX_APPWINDOW | WS_EX_TOPMOST);
+
+    if (newStyle != oldStyle) {
+        SetLastError(0);
+        const LONG_PTR previous = SetWindowLongPtrW(hwnd, GWL_EXSTYLE, newStyle);
+        if (previous == 0 && GetLastError() != 0) {
+            return fail(QStringLiteral("SetWindowLongPtrW(GWL_EXSTYLE) failed with error %1")
+                            .arg(GetLastError()));
+        }
+    }
+
+    // Park the layer directly below the taskbar and above the desktop.  A bare
+    // HWND_BOTTOM inserts the window above Shell_TrayWnd in Explorer's desktop
+    // band on Windows 11 and hides the taskbar, so use the taskbar as the
+    // z-order predecessor and fall back to HWND_BOTTOM when it is absent.
+    HWND insertAfter = FindWindowW(L"Shell_TrayWnd", nullptr);
+    if (!insertAfter)
+        insertAfter = HWND_BOTTOM;
+    if (!SetWindowPos(hwnd, insertAfter, 0, 0, 0, 0,
+                      SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER
+                          | SWP_FRAMECHANGED)) {
+        return fail(QStringLiteral("SetWindowPos(background) failed with error %1").arg(GetLastError()));
+    }
+
+    const LONG_PTR verifiedStyle = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    if ((verifiedStyle & requiredStyle) != requiredStyle)
+        return fail(QStringLiteral("extended style verification failed (exStyle=0x%1)")
+                        .arg(static_cast<qulonglong>(verifiedStyle), 0, 16));
+    if ((verifiedStyle & (WS_EX_APPWINDOW | WS_EX_TOPMOST)) != 0)
+        return fail(QStringLiteral("background window still has app-window or topmost style"));
+
+    return true;
+}
+
 PanelWindowStyleInfo queryPanelWindowStyle(void *nativeHandle)
 {
     PanelWindowStyleInfo info;

@@ -18,6 +18,8 @@
 // original Hyprstack QML.  These classes intentionally implement only the
 // public surface that the ported components actually consume.
 
+class QFileSystemWatcher;
+
 class ScriptModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -80,7 +82,9 @@ class QmlSingleton : public QObject
     Q_OBJECT
     QML_NAMED_ELEMENT(Singleton)
     Q_CLASSINFO("DefaultProperty", "data")
-    Q_PROPERTY(QQmlListProperty<QObject> data READ data NOTIFY dataChanged FINAL)
+    // Not FINAL: upstream qs.utils.Paths intentionally shadows `data` with a
+    // string property (its app-data directory).
+    Q_PROPERTY(QQmlListProperty<QObject> data READ data NOTIFY dataChanged)
 public:
     explicit QmlSingleton(QObject *parent = nullptr) : QObject(parent) {}
     ~QmlSingleton() override;
@@ -152,13 +156,34 @@ class WindowsInfo : public QObject
     Q_PROPERTY(bool batteryCharging READ batteryCharging NOTIFY changed FINAL)
     Q_PROPERTY(bool onBattery READ onBattery NOTIFY changed FINAL)
     Q_PROPERTY(bool networkConnected READ networkConnected NOTIFY changed FINAL)
+    Q_PROPERTY(QVariantList windows READ windows NOTIFY windowsChanged FINAL)
+    Q_PROPERTY(int volumePercent READ volumePercent NOTIFY audioChanged FINAL)
+    Q_PROPERTY(bool muted READ muted NOTIFY audioChanged FINAL)
 
 public:
     explicit WindowsInfo(QObject *parent = nullptr);
+    ~WindowsInfo() override;
+
+    static WindowsInfo *instance();
+    // Enumerates Start Menu shortcuts / AppsFolder entries as application
+    // records ({id, name, exec, command, icon, startupClass, ...}).
+    static QVariantList collectApplications();
 
     QVariantList screens() const;
     Q_INVOKABLE QObject *screenFor(QObject *screen);
     Q_INVOKABLE QString env(const QString &name) const;
+
+    // Windows folder/state helpers backing qs.utils.Paths and
+    // qs.services.Wallpapers (the Windows equivalent of Quickshell.env,
+    // CUtils.userDirectory and FileView/FileSystemModel).
+    Q_INVOKABLE QString appDataDir() const;
+    Q_INVOKABLE QString localAppDataDir() const;
+    Q_INVOKABLE QString userDirectory(const QString &kind) const;
+    Q_INVOKABLE QString readTextFile(const QString &path) const;
+    Q_INVOKABLE bool writeTextFile(const QString &path, const QString &content) const;
+    Q_INVOKABLE bool fileExists(const QString &path) const;
+    Q_INVOKABLE QVariantList imageFiles(const QString &dir) const;
+    Q_INVOKABLE void watchFile(const QString &path);
 
     QString activeWindowTitle() const { return m_title; }
     QString activeWindowClass() const { return m_class; }
@@ -172,19 +197,59 @@ public:
     bool batteryCharging() const { return m_charging; }
     bool onBattery() const { return m_onBattery; }
     bool networkConnected() const { return m_network; }
+    QVariantList windows() const { return m_windows; }
+    int volumePercent() const { return m_volumePercent; }
+    bool muted() const { return m_muted; }
 
     Q_INVOKABLE void refresh();
+
+    // Coalesces native window events (foreground, move/size, minimize) into a
+    // single window-state poll so fullscreen changes are picked up immediately
+    // instead of waiting for the 500 ms timer.
+    void scheduleWindowsPoll();
+
+    // Real Windows actions backing the ported Hyprstack services.
+    // sessionCommand() mirrors SessionManager.exec()/Hyprstack's commands:
+    // logout/logoff, lock, suspend, hibernate, poweroff/shutdown, reboot.
+    Q_INVOKABLE bool sessionCommand(const QString &command);
+    // Quickshell.execDetached equivalent (URLs via ShellExecute, otherwise
+    // QProcess::startDetached).
+    Q_INVOKABLE void launch(const QString &command);
+    // Start Menu shortcuts and UWP app entries ({name, exec}).
+    Q_INVOKABLE QVariantList applications();
+    Q_INVOKABLE bool focusWindow(const QString &address);
+    Q_INVOKABLE bool minimizeWindow(const QString &address);
+    Q_INVOKABLE bool maximizeWindow(const QString &address);
+    Q_INVOKABLE bool closeWindow(const QString &address);
+    // Windows RAS VPN connections ({name, connected, state}).
+    Q_INVOKABLE QVariantList vpnConnections() const;
+    // Windows virtual desktop switching (Win+Ctrl+Left/Right input).
+    Q_INVOKABLE bool switchDesktop(int delta);
+    Q_INVOKABLE void setVolumePercent(int percent);
+    Q_INVOKABLE void toggleMute();
 
 signals:
     void changed();
     void screensChanged();
+    void windowsChanged();
+    void audioChanged();
+    void watchedFileChanged();
 
 private:
     void poll();
+    void pollWindows();
+    void installWinEventHooks();
+    void uninstallWinEventHooks();
+    void pollAudio();
     void syncScreens();
     void updateScreen(const QPointer<ShellScreen> &wrapper);
+    void ensureFileWatcher();
+    void armWatchedFile();
 
     QTimer m_timer;
+    QTimer m_windowsPollTimer;
+    void *m_winEventHooks[4] = {nullptr, nullptr, nullptr, nullptr};
+    int m_winEventHookCount = 0;
     QList<ShellScreen *> m_screens;
     QString m_title;
     QString m_class;
@@ -198,4 +263,17 @@ private:
     bool m_charging = false;
     bool m_onBattery = false;
     bool m_network = false;
+    QVariantList m_windows;
+    int m_volumePercent = 0;
+    bool m_muted = false;
+    bool m_comInitialized = false;
+    void *m_virtualDesktopManager = nullptr;
+    void *m_audioEndpoint = nullptr;
+    QVariantList m_applications;
+    bool m_applicationsLoaded = false;
+    QHash<qulonglong, int> m_focusOrder;
+    int m_focusCounter = 0;
+    qulonglong m_lastForeground = 0;
+    QFileSystemWatcher *m_fileWatcher = nullptr;
+    QString m_watchedFilePath;
 };

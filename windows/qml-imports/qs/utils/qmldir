@@ -1,4 +1,5 @@
 module qs.utils
 singleton Icons 1.0 Icons.qml
+singleton Paths 1.0 Paths.qml
 singleton Strings 1.0 Strings.qml
 singleton SysInfo 1.0 SysInfo.qml

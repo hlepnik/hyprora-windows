@@ -18,10 +18,8 @@ Item {
         implicitWidth: implicitHeight
         implicitHeight: icon.implicitHeight + Tokens.padding.small
         radius: Tokens.rounding.full
-        // Windows adapter: the session drawer is not part of the P1 bar-only
-        // shell, so the power entry performs the shell's graceful shutdown.
-        // Restore the upstream session toggle when the drawer is ported.
-        onClicked: ShellState.requestExit()
+        // Upstream opens the session drawer with the same toggle.
+        onClicked: root.screenState.session = !root.screenState.session
     }
 
     MaterialIcon {

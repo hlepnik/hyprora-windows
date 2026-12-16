@@ -60,9 +60,15 @@ qt_add_qml_module(Hyprora
         qml/bar/HyprBar.qml
         qml/bar/HyprBarWrapper.qml
         qml/panels/PanelSurface.qml
+        qml/overlay/OverlaySurface.qml
+        qml/background/BackgroundSurface.qml
     SOURCES
         platform/windows/qml/PanelWindow.h
         platform/windows/qml/PanelWindow.cpp
+        platform/windows/qml/OverlayWindow.h
+        platform/windows/qml/OverlayWindow.cpp
+        platform/windows/qml/BackgroundWindow.h
+        platform/windows/qml/BackgroundWindow.cpp
 )
 
 # --- Original Hyprstack QML port: C++ QML modules -------------------------
@@ -82,6 +88,17 @@ qt_add_qml_module(quickshell_compat
     SOURCES
         platform/hyprstack/compat/QmlCompat.h
         platform/hyprstack/compat/QmlCompat.cpp
+        platform/hyprstack/compat/WindowsServices.h
+        platform/hyprstack/compat/WindowsServices.cpp
+)
+
+qt_add_qml_module(quickshell_wayland_compat
+    URI Quickshell.Wayland
+    VERSION 1.0
+    STATIC
+    SOURCES
+        platform/hyprstack/compat/WaylandCompat.h
+        platform/hyprstack/compat/WaylandCompat.cpp
 )
 
 qt_add_qml_module(hyprstack_components
@@ -106,7 +123,82 @@ target_link_libraries(hyprstack_components PUBLIC
     Qt6::Quick
 )
 
+# --- Original Hyprstack.Blobs renderer (SDF shapes + DesktopFrame) -------
+# Upstream draws the desktop frame (`ContentWindow.qml` DesktopFrame:
+# BlobInvertedRect inside BlobGroup) with its own SceneGraph material and
+# blob.frag SDF shader.  Porting the same code keeps the frame geometry,
+# smoothing (Config.border.smoothing) and rounding (Config.border.rounding)
+# identical on Windows.
+qt_add_qml_module(hyprstack_blobs
+    URI Hyprstack.Blobs
+    VERSION 1.0
+    STATIC
+    SOURCES
+        platform/hyprstack/blobs/blobgroup.hpp
+        platform/hyprstack/blobs/blobgroup.cpp
+        platform/hyprstack/blobs/blobshape.hpp
+        platform/hyprstack/blobs/blobshape.cpp
+        platform/hyprstack/blobs/blobinvertedrect.hpp
+        platform/hyprstack/blobs/blobinvertedrect.cpp
+        platform/hyprstack/blobs/blobmaterial.hpp
+        platform/hyprstack/blobs/blobmaterial.cpp
+)
+
+target_include_directories(hyprstack_blobs PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/platform/hyprstack/blobs"
+)
+
+target_link_libraries(hyprstack_blobs PUBLIC
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Qml
+    Qt6::Quick
+)
+
+# --- Original Hyprstack.Images module (asynchronous cached image provider) -
+# Upstream `shell/plugin/src/Hyprstack/Images` (IUtils + ImageCacher +
+# CachingImageProvider) used by qs.components.images.CachingImage and the
+# background Wallpaper.qml.  The only Windows change is the cache directory
+# (%LOCALAPPDATA%\Hyprora\cache\imagecache) and drive-letter path decoding.
+qt_add_qml_module(hyprstack_images
+    URI Hyprstack.Images
+    VERSION 1.0
+    STATIC
+    SOURCES
+        platform/hyprstack/images/iutils.hpp
+        platform/hyprstack/images/iutils.cpp
+        platform/hyprstack/images/cachingimageprovider.hpp
+        platform/hyprstack/images/cachingimageprovider.cpp
+        platform/hyprstack/images/imagecacher.hpp
+        platform/hyprstack/images/imagecacher.cpp
+)
+
+target_include_directories(hyprstack_images PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/platform/hyprstack/images"
+)
+
+target_link_libraries(hyprstack_images PUBLIC
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Qml
+    Qt6::Quick
+)
+
+qt_add_shaders(hyprstack_blobs "blob_shaders"
+    BATCHABLE
+    GLSL "300es,330"
+    PREFIX "/"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/platform/hyprstack/blobs"
+    FILES
+        platform/hyprstack/blobs/shaders/blob.frag
+        platform/hyprstack/blobs/shaders/blob.vert
+)
+
 target_include_directories(quickshell_compat PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/platform/hyprstack/compat"
+)
+
+target_include_directories(quickshell_wayland_compat PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/platform/hyprstack/compat"
 )
 
@@ -122,14 +214,25 @@ target_link_libraries(quickshell_compat PUBLIC
     Qt6::Gui
     Qt6::Qml
     Qt6::Quick
+    dwmapi
+    powrprof
+    ole32
+    uuid
     wininet
+    rasapi32
 )
 
 target_link_libraries(Hyprora PRIVATE
     quickshell_compat
     quickshell_compatplugin
+    quickshell_wayland_compat
+    quickshell_wayland_compatplugin
     hyprstack_components
     hyprstack_componentsplugin
+    hyprstack_blobs
+    hyprstack_blobsplugin
+    hyprstack_images
+    hyprstack_imagesplugin
     m3shapes
     wininet
 )
@@ -166,6 +269,19 @@ qt_add_resources(Hyprora "hyprora_fonts"
         "${HYPRORA_MATERIAL_SYMBOLS}"
 )
 
+# Session drawer animation asset from the read-only upstream shell assets.
+set(HYPRORA_KURUKURU_GIF "${CMAKE_CURRENT_SOURCE_DIR}/../shell/assets/kurukuru.gif")
+if(NOT EXISTS "${HYPRORA_KURUKURU_GIF}")
+    message(FATAL_ERROR "Missing upstream asset: ${HYPRORA_KURUKURU_GIF}")
+endif()
+set_source_files_properties("${HYPRORA_KURUKURU_GIF}" PROPERTIES
+    QT_RESOURCE_ALIAS "kurukuru.gif")
+qt_add_resources(Hyprora "hyprstack_assets"
+    PREFIX "/assets"
+    FILES
+        "${HYPRORA_KURUKURU_GIF}"
+)
+
 target_include_directories(Hyprora PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${CMAKE_CURRENT_SOURCE_DIR}/platform/windows/qml"
@@ -188,6 +304,9 @@ target_link_libraries(Hyprora PRIVATE
     user32
     shell32
     ole32
+    dwmapi
+    powrprof
+    uuid
 )
 
 # P1 unit tests for PanelWindow (configured as a console executable).
