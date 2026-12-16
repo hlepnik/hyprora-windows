@@ -164,6 +164,9 @@ void OverlayWindow::syncScreenConnections(QScreen *target)
     m_screenConnections.append(connect(target, &QScreen::geometryChanged, this, [this](const QRect &) {
         applyGeometry(QStringLiteral("screen geometryChanged"));
     }));
+    m_screenConnections.append(connect(target, &QScreen::availableGeometryChanged, this, [this](const QRect &) {
+        applyGeometry(QStringLiteral("screen availableGeometryChanged"));
+    }));
     m_screenConnections.append(connect(target, &QScreen::logicalDotsPerInchChanged, this, [this](qreal) {
         applyGeometry(QStringLiteral("screen dpi changed"));
     }));
@@ -175,7 +178,10 @@ void OverlayWindow::applyGeometry(const QString &reason)
     QScreen *target = m_targetScreen ? m_targetScreen.data() : (screen() ? screen() : QGuiApplication::primaryScreen());
     if (!target)
         return;
-    const QRect targetGeometry = target->geometry();
+    // Host the frame and bar inside the Windows work area so the Stacking bar
+    // and the bottom frame edge sit above the taskbar instead of underneath it
+    // (the P1.2 PanelWindow sat at availableGeometry as well).
+    const QRect targetGeometry = target->availableGeometry();
     if (geometry() != targetGeometry)
         setGeometry(targetGeometry);
 }
@@ -200,14 +206,16 @@ void OverlayWindow::applyMask()
 
     QRegion region;
     if (m_maskFullScreen) {
-        QScreen *target = m_targetScreen ? m_targetScreen.data()
-                                         : (screen() ? screen() : QGuiApplication::primaryScreen());
-        if (target) {
-            const QRect g = target->geometry();
-            region = QRegion(0, 0, g.width(), g.height());
-        }
-        if (region.isEmpty())
+        if (width() > 0 && height() > 0)
             region = QRegion(0, 0, width(), height());
+        if (region.isEmpty()) {
+            QScreen *target = m_targetScreen ? m_targetScreen.data()
+                                             : (screen() ? screen() : QGuiApplication::primaryScreen());
+            if (target) {
+                const QRect g = target->availableGeometry();
+                region = QRegion(0, 0, g.width(), g.height());
+            }
+        }
     }
     // Subtract the desktop hole first, then add back open panels: panels sit
     // inside the hole and must remain interactive.

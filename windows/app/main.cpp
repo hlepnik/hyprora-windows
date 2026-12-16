@@ -11,6 +11,12 @@
 
 int main(int argc, char *argv[])
 {
+    // The shell window is transparent, non-activating and topmost with a native
+    // window region. On Windows its D3D11 flip-model swapchain does not present
+    // later frames when SyncInterval is 1: hover highlights and animations stay
+    // on the first painted frame. Present with SyncInterval 0 so repaints show.
+    qputenv("QSG_NO_VSYNC", "1");
+
     QCoreApplication::setApplicationName(QStringLiteral("Hyprora"));
     QCoreApplication::setOrganizationName(QStringLiteral("Hyprora"));
     QCoreApplication::setApplicationVersion(QStringLiteral("0.1.0"));

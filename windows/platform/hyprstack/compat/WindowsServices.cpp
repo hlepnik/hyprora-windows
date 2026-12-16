@@ -524,11 +524,13 @@ QPixmap WindowsIconProvider::requestPixmap(const QString &id, QSize *size, const
         pixmap = cached.value();
     } else {
 #ifdef Q_OS_WIN
-        QString target = raw;
+        // Shell icon APIs need native backslash paths; the QML side sends
+        // forward-slash absolute paths (QFileInfo::absoluteFilePath).
+        QString target = QDir::toNativeSeparators(raw);
         if (target.endsWith(QStringLiteral(".lnk"), Qt::CaseInsensitive)) {
             const QString resolved = resolveShellLink(target);
             if (!resolved.isEmpty())
-                target = resolved;
+                target = QDir::toNativeSeparators(resolved);
         }
         SHFILEINFOW info{};
         if (SHGetFileInfoW(target.toStdWString().c_str(), 0, &info, sizeof(info),

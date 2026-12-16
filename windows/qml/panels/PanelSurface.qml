@@ -115,8 +115,9 @@ OverlayWindow {
     }
 
     function toggleStacking(): void {
+        // stackingProgress follows stacking through its Behavior in Hypr.qml,
+        // so assigning it directly would skip the 420 ms OutCubic transition.
         Hypr.stacking = !Hypr.stacking;
-        Hypr.stackingProgress = Hypr.stacking ? 1 : 0;
     }
 
     function syncPopouts(): void {

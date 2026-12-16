@@ -125,12 +125,33 @@ Singleton {
 
     function getAppIcon(name: string, fallback: string): string {
         const key = name ?? "";
-        const mapped = _windowClassIcons[key];
-        if (mapped)
-            return "symbol:" + mapped;
+        // Like upstream, prefer the real application icon from the desktop
+        // entry.  WindowsInfo identifies windows by Win32 class, so look up
+        // the executable behind that class; the icon provider extracts the
+        // same executable icon that the original shell shows (tinted by
+        // ColouredIcon in the default WorkspaceIcons "tinted" mode).
+        const windows = WindowsInfo.windows ?? [];
+        const win = windows.find(w => w.class === key && w.executable);
+        const appKey = win?.appId || key;
+        const shortName = appKey.replace(/\.desktop$/, "").split(".").pop();
+        const entry = DesktopEntries.applications.values.find(e => e.startupClass
+            && e.startupClass.toLowerCase() === appKey.toLowerCase())
+            ?? DesktopEntries.heuristicLookup(appKey)
+            ?? DesktopEntries.heuristicLookup(shortName);
+        const entryIcon = entry?.icon ? Quickshell.iconPath(entry.icon, true) : "";
+        if (entryIcon)
+            return entryIcon;
+        if (win?.executable) {
+            const exeIcon = Quickshell.iconPath(win.executable, true);
+            if (exeIcon)
+                return exeIcon;
+        }
         const ruleMatch = matchIconRuleList(key, GlobalConfig.bar.workspaces.windowIcons);
         if (ruleMatch)
             return "symbol:" + ruleMatch;
+        const mapped = _windowClassIcons[key];
+        if (mapped)
+            return "symbol:" + mapped;
         const fallbackGlyph = ({
             "application-x-executable": "web_asset",
             "web_asset": "web_asset"

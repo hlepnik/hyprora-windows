@@ -17,6 +17,8 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Hyprstack.Config
+import qs.components
 
 Singleton {
     id: root
@@ -24,8 +26,28 @@ Singleton {
     readonly property bool usingLua: false
     readonly property bool perMonitorWorkspaces: false
     readonly property int workspaceCount: 10
-    property bool stacking: WindowsInfo.env("HYPRORA_STACKING") === "1"
+    // Start in Scrolling like upstream (layoutMode defaults to "scrolling");
+    // the Stacking override is applied after component completion so
+    // BarWrapper's State evaluates the same way it does after a live switch.
+    property bool stacking: false
+    readonly property bool initialStacking: WindowsInfo.env("HYPRORA_STACKING") === "1"
     property real stackingProgress: stacking ? 1 : 0
+
+    Component.onCompleted: {
+        if (initialStacking)
+            stacking = true;
+    }
+
+    // Upstream Hypr.qml: bar layout transition (420 ms, OutCubic).
+    Behavior on stackingProgress {
+        StyledAnim {
+            bounded: true
+            defaultDuration: 420
+            defaultEasing: Easing.OutCubic
+            presetDuration: Tokens.anim.durations.expressiveDefaultSpatial
+            presetEasing: Tokens.anim.expressiveDefaultSpatial
+        }
+    }
 
     readonly property bool capsLock: WindowsInfo.capsLock
     readonly property bool numLock: WindowsInfo.numLock
