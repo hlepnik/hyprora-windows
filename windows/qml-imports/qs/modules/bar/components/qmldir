@@ -1,0 +1,12 @@
+module qs.modules.bar.components
+ActiveWindow 1.0 ActiveWindow.qml
+Clock 1.0 Clock.qml
+GroupBackground 1.0 GroupBackground.qml
+NotificationCenterButton 1.0 NotificationCenterButton.qml
+OsIcon 1.0 OsIcon.qml
+Power 1.0 Power.qml
+StatusIcons 1.0 StatusIcons.qml
+Tasks 1.0 Tasks.qml
+Tray 1.0 Tray.qml
+TrayItem 1.0 TrayItem.qml
+VpnToggle 1.0 VpnToggle.qml

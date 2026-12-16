@@ -1,0 +1,115 @@
+pragma Singleton
+
+import QtQuick
+
+// Windows adapter for the upstream Hyprstack Config root. Values mirror the
+// defaults shipped in distribution/defaults/hyprstack/shell.json and the
+// upstream C++ config nodes (barconfig.hpp, borderconfig.hpp, ...).
+QtObject {
+    id: root
+
+    readonly property QtObject bar: QtObject {
+        readonly property QtObject entries: QtObject {
+            property var values: [
+                { id: "logo", enabled: true },
+                { id: "workspaces", enabled: true },
+                { id: "spacer", enabled: true },
+                { id: "activeWindow", enabled: true },
+                { id: "spacer", enabled: true },
+                { id: "tray", enabled: true },
+                { id: "clock", enabled: true },
+                { id: "statusIcons", enabled: true },
+                { id: "power", enabled: true }
+            ]
+        }
+        readonly property QtObject statusIcons: QtObject {
+            property var values: [
+                { id: "kbLayout", enabled: true },
+                { id: "lockStatus", enabled: false },
+                { id: "audio", enabled: true },
+                { id: "microphone", enabled: true },
+                { id: "network", enabled: true },
+                { id: "bluetooth", enabled: true },
+                { id: "battery", enabled: true }
+            ]
+        }
+        readonly property QtObject workspaces: QtObject {
+            property bool perMonitor: true
+            property int shown: 10
+            property bool activeIndicator: true
+            property bool occupiedBg: false
+            property bool showUnoccupied: true
+            property bool showWindows: true
+            property bool showWindowsOnSpecialWorkspaces: true
+            property int maxWindowIcons: 5
+            property bool activeTrail: true
+            property int displayType: BarWorkspaceDisplay.Shapes
+            property int specialDisplayType: BarWorkspaceDisplay.Icons
+            property string label: "  "
+            property string occupiedLabel: "󰮯"
+            property string activeLabel: "󰮯"
+            property int capitalisation: BarWorkspaceCapitalisation.Preserve
+        }
+        readonly property QtObject activeWindow: QtObject {
+            property bool compact: false
+            property bool showOnHover: true
+        }
+        readonly property QtObject tray: QtObject {
+            property bool background: false
+            property bool recolour: false
+            property bool compact: false
+        }
+        readonly property QtObject clock: QtObject {
+            property bool background: false
+            property bool showDate: false
+            property bool showIcon: true
+            property bool showSeconds: false
+        }
+        readonly property QtObject popouts: QtObject {
+            property bool activeWindow: true
+            property bool notifications: true
+            property bool statusIcons: true
+            property bool tray: true
+            property bool vpn: true
+        }
+        readonly property QtObject scrollActions: QtObject {
+            property bool workspaces: true
+        }
+        property bool persistent: true
+        property bool showOnHover: true
+        property int dragThreshold: 20
+        property bool showNotifications: true
+        property bool showTasks: true
+        property var excludedScreens: []
+    }
+
+    readonly property QtObject border: QtObject {
+        property int thickness: 10
+        property int rounding: 25
+        property int smoothing: 20
+        readonly property int minThickness: 2
+    }
+
+    readonly property QtObject sidebar: QtObject {
+        property bool enabled: true
+        property bool showOnHover: false
+        property int minHoverThreshold: 200
+        property int dragThreshold: 80
+    }
+
+    readonly property QtObject dashboard: QtObject {
+        property bool enabled: true
+    }
+
+    readonly property QtObject services: QtObject {
+        property int clockFormat: ClockFormat.Auto
+        property real maxVolume: 1.0
+        property real audioIncrement: 0.05
+        property int sensorUnits: TemperatureUnit.Auto
+        property int dataUnits: DataUnit.Binary
+    }
+
+    readonly property QtObject general: QtObject {
+        property string language: "ru_RU"
+    }
+}

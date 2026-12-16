@@ -1,0 +1,97 @@
+P1 bar — журнал проверки (Windows 11, Qt 6.12.1 MSVC 2022 x64)
+=============================================================
+Дата: 2026-12-16
+Ветка: windows-port
+Среда: Windows 11 Version 25H2 (kernel 10.0.26200), Qt runtime 6.12.1,
+        MSVC 2022 x64, CMake + Ninja, C++20.
+Экран: VG259QMR5A, 1920x1080, availableGeometry (0,0 1920x1032), dpr=1.00,
+        logicalDpi=96.00.
+Панель: (0,0 1920x60), topmost=true, tool=true, noactivate=true,
+        reserveWorkArea=false, stacking=(0,992 1920x40).
+
+1. Сборка
+---------
+Команда: cmd /c windows\build\build.cmd
+Результат: ninja: no work to do (актуальная сборка; предыдущий полный проход —
+[1/9]..[9/9] Linking CXX executable bin\Hyprora.exe, без ошибок и предупреждений).
+Запуск: C:\Qt\6.12.1\msvc2022_64\bin\Hyprora.exe.
+
+2. Запуск
+---------
+run-log.txt содержит полный лог последнего прогона (30 строк):
+- QML import paths = windows\qml-imports; windows\build\qml;
+- PanelManager: screens=1, panels=1;
+- PanelWindow geometry: requested=(0,0 1920x60) actual=(0,0 1920x60);
+- [App] ready, visible panels=1;
+- ни одного WARN/CRIT/FATAL за прогон;
+- завершение: PanelManager shutdown -> destroying panel (сработал выход из
+  приложения по кнопке power, см. п.4).
+
+3. Визуальная проверка полосы (кроп 0,0 1920x60)
+-----------------------------------------------
+bar-default-1920x60.png
+  Рабочий стол в фокусе: слева логотип ОС, капсула воркспейсов (активный —
+  воркспейс 1, форма + иконка окна), по центру ActiveWindow с заголовком
+  foreground-окна, справа часы, группа статуса (RU / звук / микрофон / сеть /
+  Bluetooth / батарея), колокол, power. Цвета — из Colours.tPalette
+  (m3surface / m3surfaceContainer / m3primary), не заданы вручную.
+
+bar-hover-power-1920x60.png
+  Курсор на кнопке power. Пиксельный diff с bar-default: 827 пикселей,
+  x=1872..1903 (круг StateLayer 32x32 на кнопке). Остальная полоса не меняется.
+
+bar-workspace-5-1920x60.png
+  Клик по воркспейсу 5 (x=232,y=30). Пиксельный diff с bar-default: 7989
+  пикселей в x=51..1329: индикатор переехал на воркспейс 5, ActiveWindow
+  показывает «Рабочий стол» (в адаптере Hypr реальные окна живут только на
+  воркспейсе 1 — activeToplevelFor возвращает null для остальных).
+
+bar-wheel-next-1920x60.png
+  Колесо вниз над воркспейсами (x=232). Diff с bar-workspace-5: 1712 пикселей
+  строго в x=217..284 — сменился только индикатор (5 -> 6). Колесо вверх
+  возвращает 6 -> 5 (проверено, тот же регион, 1712 пикселей).
+
+bar-stacking-bottom-1920x40.png
+  Прогон со временным локальным override Hypr.stacking=true /
+  stackingProgress=1.0 (после снятия revert, в коммит не входит).
+  Панель переехала в (0,992 1920x40); в нижней полосе остаются логотип, часы,
+  статус, колокол, power; воркспейсы и ActiveWindow скрыты — как в
+  upstream Bar.qml (`visible: !Hypr.stacking`).
+
+upstream-showcase-bar-1920x84.png
+  Полоса из reference/github-hyprstack-shell/docs/media/showcase.gif (кадр 60),
+  масштабирована до 1920 px. Используется только для сверки порядка и
+  пропорций элементов: логотип -> воркспейсы -> ActiveWindow по центру ->
+  часы -> статус -> колокол -> power. Совпадает. Отличия: у upstream 5
+  воркспейсов (их Hyprland-конфиг), у порта 10 (workspaceCount адаптера);
+  иконки окон в воркспейсах у порта — общий fallback Icons, у upstream —
+  иконки приложений из desktop-файлов.
+
+4. Взаимодействие
+-----------------
+- Клик по воркспейсу: смена активного индикатора (см. bar-workspace-5).
+- Колесо над воркспейсами: шаг воркспейса (bar-wheel-next, x=217..284).
+- Hover power: StateLayer (827 px, x=1872..1903).
+- Hover часов: diff=0 — у upstream Clock.qml нет hover-эффекта, поведение
+  сохранено (hover не выдуман).
+- Клик power: приложение завершается штатно через
+  ShellState.requestExit() -> PanelSurface.requestClose() ->
+  PanelWindow::closeRequested -> PanelManager::quitRequested (лог:
+  "[PanelManager] shutdown, closing 1 panel(s)"); процесс завершился за
+  <1.5 c, HasExited=True.
+
+5. Что в P1 не проверялось и не реализовано
+-------------------------------------------
+- Попауты/drawers (logo -> launcher, clock -> dashboard, bell -> sidebar,
+  power -> session, activeWindow -> workspacewindows, status -> network /
+  bluetooth / battery / audio / vpn / tray): требуют полноэкранной
+  click-through layer-поверхности и input region; окно панели высотой 60 px
+  этого не позволяет. Это архитектура P2, в P1 не имитируется.
+- Tasks (группировка окон) и VPN: upstream-компоненты заменены честными
+  скрытыми заглушками. Tasks не отображается, потому что заглушка отдаёт
+  пустой groups (Bar.qml требует groups.length > 0); VpnToggle не входит
+  в bar.entries.
+- Audio: значения статичные (WASAPI не подключён); Nmcli: только факт
+  наличия сети через WinINet, SSID фиктивный; Notifs: пустой список.
+- Переключение воркспейсов — локальное UI-состояние, реальные окна Windows
+  не перемещаются (виртуальные рабочие столы Windows не подключены).

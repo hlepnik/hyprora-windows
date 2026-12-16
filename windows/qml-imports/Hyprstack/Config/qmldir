@@ -1,0 +1,14 @@
+module Hyprstack.Config
+singleton Config 1.0 Config.qml
+singleton GlobalConfig 1.0 GlobalConfig.qml
+singleton Tokens 1.0 Tokens.qml
+singleton BarWorkspaceDisplay 1.0 BarWorkspaceDisplay.qml
+singleton BarWorkspaceCapitalisation 1.0 BarWorkspaceCapitalisation.qml
+singleton LyricsBackend 1.0 LyricsBackend.qml
+singleton GpuType 1.0 GpuType.qml
+singleton NotifsFullscreen 1.0 NotifsFullscreen.qml
+singleton TemperatureUnit 1.0 TemperatureUnit.qml
+singleton DataUnit 1.0 DataUnit.qml
+singleton ClockFormat 1.0 ClockFormat.qml
+singleton OsdSide 1.0 OsdSide.qml
+singleton PointerTriState 1.0 PointerTriState.qml

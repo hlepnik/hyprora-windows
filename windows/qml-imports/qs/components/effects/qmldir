@@ -1,0 +1,3 @@
+module qs.components.effects
+ColouredIcon 1.0 ColouredIcon.qml
+Mask 1.0 Mask.qml

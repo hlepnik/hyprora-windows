@@ -88,6 +88,15 @@ bool Application::initialize()
     registerBundledFonts();
 
     m_engine = new QQmlEngine(this);
+    // Original Hyprstack QML modules (patched minimally for Windows) live in
+    // windows/qml-imports; the compiled C++ QML modules (Quickshell,
+    // Hyprstack.Components, M3Shapes) land in the build qml/ directory.
+    m_engine->addImportPath(QStringLiteral(HYPRORA_SOURCE_QML_IMPORT_DIR));
+    m_engine->addImportPath(QStringLiteral(HYPRORA_BUILD_QML_DIR));
+    m_engine->addImportPath(QCoreApplication::applicationDirPath() + QStringLiteral("/../qml"));
+    qInfo().noquote() << QStringLiteral("[App] QML import paths: %1; %2")
+                             .arg(QStringLiteral(HYPRORA_SOURCE_QML_IMPORT_DIR),
+                                  QStringLiteral(HYPRORA_BUILD_QML_DIR));
     m_panelManager = new PanelManager(m_engine, this);
     connect(m_panelManager, &PanelManager::quitRequested, this, []() {
         qInfo().noquote() << QStringLiteral("[App] quit requested from panel");

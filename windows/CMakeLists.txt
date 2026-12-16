@@ -8,7 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
-find_package(Qt6 6.12.1 REQUIRED COMPONENTS Core Gui Qml Quick Test)
+find_package(Qt6 6.12.1 REQUIRED COMPONENTS Core Gui Qml Quick Test ShaderTools)
 
 qt_standard_project_setup(REQUIRES 6.12)
 
@@ -63,6 +63,82 @@ qt_add_qml_module(Hyprora
     SOURCES
         platform/windows/qml/PanelWindow.h
         platform/windows/qml/PanelWindow.cpp
+)
+
+# --- Original Hyprstack QML port: C++ QML modules -------------------------
+# The original Hyprstack QML lives verbatim (minimally patched) under
+# qml-imports/ and imports three C++ QML modules that are provided here:
+#   Quickshell            Windows compat types consumed by the original QML
+#   Hyprstack.Components  the original LazyListView / AnimatedRepeater
+#   M3Shapes              vendored Material 3 shape renderer (third_party)
+set(QT_QML_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml")
+
+add_subdirectory(third_party/m3shapes)
+
+qt_add_qml_module(quickshell_compat
+    URI Quickshell
+    VERSION 1.0
+    STATIC
+    SOURCES
+        platform/hyprstack/compat/QmlCompat.h
+        platform/hyprstack/compat/QmlCompat.cpp
+)
+
+qt_add_qml_module(hyprstack_components
+    URI Hyprstack.Components
+    VERSION 1.0
+    STATIC
+    SOURCES
+        platform/hyprstack/components/lazylistview.hpp
+        platform/hyprstack/components/lazylistview.cpp
+        platform/hyprstack/components/animatedrepeater.hpp
+        platform/hyprstack/components/animatedrepeater.cpp
+)
+
+target_include_directories(hyprstack_components PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/platform/hyprstack/components"
+)
+
+target_link_libraries(hyprstack_components PUBLIC
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Qml
+    Qt6::Quick
+)
+
+target_include_directories(quickshell_compat PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}/platform/hyprstack/compat"
+)
+
+target_compile_definitions(quickshell_compat PRIVATE
+    WIN32_LEAN_AND_MEAN
+    NOMINMAX
+    UNICODE
+    _UNICODE
+)
+
+target_link_libraries(quickshell_compat PUBLIC
+    Qt6::Core
+    Qt6::Gui
+    Qt6::Qml
+    Qt6::Quick
+    wininet
+)
+
+target_link_libraries(Hyprora PRIVATE
+    quickshell_compat
+    quickshell_compatplugin
+    hyprstack_components
+    hyprstack_componentsplugin
+    m3shapes
+    wininet
+)
+
+qt_import_qml_plugins(Hyprora)
+
+target_compile_definitions(Hyprora PRIVATE
+    HYPRORA_SOURCE_QML_IMPORT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qml-imports"
+    HYPRORA_BUILD_QML_DIR="${CMAKE_BINARY_DIR}/qml"
 )
 
 # Fonts are reused read-only from the upstream Hyprstack assets in this
