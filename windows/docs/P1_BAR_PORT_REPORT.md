@@ -232,6 +232,12 @@ C:\...\hyprora-windows\windows\build\bin\Hyprora.exe
 `windows/build/capture.ps1` и скрипты прогонов из `%TEMP%`;
 `windows/build/` целиком остаётся вне git.
 
-SHA коммита: см. `git log --oneline -1` ветки `windows-port`
-(указан в сообщении о сдаче P1; при обновлении отчёта отдельным docs-коммитом
-SHA кода не меняется).
+Коммит с кодом, доказательствами и отчётом:
+
+```
+0040eb39e8ef1cd59ee094dc312294331b560ab5  feat(windows): wire the original
+                                          Hyprstack bar strip on Windows
+```
+
+`main` не изменялся; ветка `windows-port` — `main` + P1-коммиты.
+Этот абзац с SHA добавлен отдельным docs-коммитом поверх `0040eb3`.
