@@ -155,10 +155,17 @@ class WindowsInfo : public QObject
     Q_PROPERTY(double batteryPercent READ batteryPercent NOTIFY changed FINAL)
     Q_PROPERTY(bool batteryCharging READ batteryCharging NOTIFY changed FINAL)
     Q_PROPERTY(bool onBattery READ onBattery NOTIFY changed FINAL)
+    Q_PROPERTY(int batteryLifeTime READ batteryLifeTime NOTIFY changed FINAL)
+    Q_PROPERTY(int powerProfile READ powerProfile NOTIFY changed FINAL)
     Q_PROPERTY(bool networkConnected READ networkConnected NOTIFY changed FINAL)
     Q_PROPERTY(QVariantList windows READ windows NOTIFY windowsChanged FINAL)
     Q_PROPERTY(int volumePercent READ volumePercent NOTIFY audioChanged FINAL)
     Q_PROPERTY(bool muted READ muted NOTIFY audioChanged FINAL)
+    Q_PROPERTY(double cpuUsage READ cpuUsage NOTIFY systemStatsChanged FINAL)
+    Q_PROPERTY(double memoryPercent READ memoryPercent NOTIFY systemStatsChanged FINAL)
+    Q_PROPERTY(int memoryUsedMb READ memoryUsedMb NOTIFY systemStatsChanged FINAL)
+    Q_PROPERTY(int memoryTotalMb READ memoryTotalMb NOTIFY systemStatsChanged FINAL)
+    Q_PROPERTY(int uptimeSeconds READ uptimeSeconds NOTIFY systemStatsChanged FINAL)
 
 public:
     explicit WindowsInfo(QObject *parent = nullptr);
@@ -196,10 +203,17 @@ public:
     double batteryPercent() const { return m_battery; }
     bool batteryCharging() const { return m_charging; }
     bool onBattery() const { return m_onBattery; }
+    int batteryLifeTime() const { return m_batteryLifeTime; }
+    int powerProfile() const { return m_powerProfile; }
     bool networkConnected() const { return m_network; }
     QVariantList windows() const { return m_windows; }
     int volumePercent() const { return m_volumePercent; }
     bool muted() const { return m_muted; }
+    double cpuUsage() const { return m_cpuUsage; }
+    double memoryPercent() const { return m_memoryPercent; }
+    int memoryUsedMb() const { return m_memoryUsedMb; }
+    int memoryTotalMb() const { return m_memoryTotalMb; }
+    int uptimeSeconds() const { return m_uptimeSeconds; }
 
     Q_INVOKABLE void refresh();
 
@@ -227,12 +241,14 @@ public:
     Q_INVOKABLE bool switchDesktop(int delta);
     Q_INVOKABLE void setVolumePercent(int percent);
     Q_INVOKABLE void toggleMute();
+    Q_INVOKABLE bool setPowerProfile(int profile);
 
 signals:
     void changed();
     void screensChanged();
     void windowsChanged();
     void audioChanged();
+    void systemStatsChanged();
     void watchedFileChanged();
 
 private:
@@ -262,10 +278,21 @@ private:
     double m_battery = 1.0;
     bool m_charging = false;
     bool m_onBattery = false;
+    int m_batteryLifeTime = 0;
+    int m_powerProfile = 1;
     bool m_network = false;
     QVariantList m_windows;
     int m_volumePercent = 0;
     bool m_muted = false;
+    double m_cpuUsage = 0.0;
+    double m_memoryPercent = 0.0;
+    int m_memoryUsedMb = 0;
+    int m_memoryTotalMb = 0;
+    int m_uptimeSeconds = 0;
+    quint64 m_prevIdleTime = 0;
+    quint64 m_prevKernelTime = 0;
+    quint64 m_prevUserTime = 0;
+    bool m_cpuPrimed = false;
     bool m_comInitialized = false;
     void *m_virtualDesktopManager = nullptr;
     void *m_audioEndpoint = nullptr;

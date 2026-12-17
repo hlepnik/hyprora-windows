@@ -32,9 +32,11 @@ class OverlayWindow : public QQuickWindow
     Q_PROPERTY(QVariantList maskRects READ maskRects WRITE setMaskRects NOTIFY maskRectsChanged FINAL)
     Q_PROPERTY(QVariantList maskSubtractRects READ maskSubtractRects WRITE setMaskSubtractRects NOTIFY maskSubtractRectsChanged FINAL)
     Q_PROPERTY(bool maskFullScreen READ maskFullScreen WRITE setMaskFullScreen NOTIFY maskFullScreenChanged FINAL)
+    Q_PROPERTY(bool keyboardFocusActive READ keyboardFocusActive NOTIFY keyboardFocusActiveChanged FINAL)
 
 public:
     explicit OverlayWindow(QQuickWindow *parent = nullptr);
+    ~OverlayWindow() override;
 
     QScreen *targetScreen() const { return m_targetScreen; }
     void setTargetScreen(QScreen *screen);
@@ -47,16 +49,26 @@ public:
 
     bool maskFullScreen() const { return m_maskFullScreen; }
     void setMaskFullScreen(bool full);
+    bool keyboardFocusActive() const { return m_keyboardFocusActive; }
 
     Q_INVOKABLE void prepareForShow();
     Q_INVOKABLE void requestClose();
+    // Keyboard drawers (launcher, session, dashboard, sidebar) temporarily
+    // take foreground activation; releaseKeyboardFocus() restores the window
+    // that was active before and re-enables click-through.
+    Q_INVOKABLE bool acquireKeyboardFocus();
+    Q_INVOKABLE void releaseKeyboardFocus();
 
 signals:
     void maskRectsChanged();
     void maskSubtractRectsChanged();
     void maskFullScreenChanged();
     void targetScreenChanged();
+    void keyboardFocusActiveChanged();
     void closeRequested();
+    // Emitted for every global mouse button press while the overlay exists,
+    // including presses that pass through the transparent desktop hole.
+    void globalMousePressed(qreal x, qreal y, int button);
 
 protected:
     void showEvent(QShowEvent *event) override;
@@ -76,6 +88,8 @@ private:
     bool m_hasLastRegion = false;
     bool m_styleApplied = false;
     bool m_ready = false;
+    bool m_keyboardFocusActive = false;
+    quintptr m_previousForeground = 0;
     quintptr m_connectedScreenId = 0;
     QVector<QMetaObject::Connection> m_screenConnections;
 };

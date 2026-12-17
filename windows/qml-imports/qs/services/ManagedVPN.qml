@@ -9,6 +9,7 @@ import Quickshell
 Singleton {
     id: root
 
+    readonly property var data: state
     property var state: ({ profiles: [], groups: [], routes: [], selectedProfile: "", mode: "tun", installed: true, canTun: true, connected: false })
     readonly property var profiles: state.profiles ?? []
     readonly property var selectedProfile: profiles.find(p => p.id === state.selectedProfile) ?? profiles[0] ?? null

@@ -3,3 +3,4 @@ singleton UPower 1.0 UPower.qml
 singleton PowerProfiles 1.0 PowerProfiles.qml
 singleton PowerProfile 1.0 PowerProfile.qml
 singleton UPowerDeviceState 1.0 UPowerDeviceState.qml
+singleton PerformanceDegradationReason 1.0 PerformanceDegradationReason.qml

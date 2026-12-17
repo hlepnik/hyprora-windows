@@ -10,6 +10,10 @@ import qs.services
 import qs.modules.bar
 import qs.modules.bar.popouts as BarPopouts
 import qs.modules.session as Session
+import qs.modules.launcher as Launcher
+import qs.modules.dashboard as Dashboard
+import qs.modules.sidebar as Sidebar
+import qs.modules.osd as Osd
 
 // Root surface of a single Hyprora shell window (module Hyprora.Ui).
 //
@@ -41,6 +45,8 @@ OverlayWindow {
     // Exposed for diagnostics and the manual acceptance harness.
     readonly property alias bar: barWrapper.content
     readonly property alias panelsHost: interactionWrapper
+    readonly property alias popoutsHost: popoutsClip.content
+    property point pointerPosition: Qt.point(-1, -1)
     readonly property bool simulatedStacking: Hypr.stacking
 
     // Mirrors the geometry inputs of the upstream ContentWindow.qml.
@@ -101,13 +107,150 @@ OverlayWindow {
     }
     maskRects: {
         const rects = [];
+        function add(x, y, w, h) {
+            const left = Math.max(0, Math.floor(x));
+            const top = Math.max(0, Math.floor(y));
+            const right = Math.min(root.width, Math.ceil(x + w));
+            const bottom = Math.min(root.height, Math.ceil(y + h));
+            if (right > left && bottom > top)
+                rects.push(Qt.rect(left, top, right - left, bottom - top));
+        }
         // Session drawer (upstream Drawers/Panels.qml: right edge, vertically
         // centred, slides in from the right).
-        if (session.visible && session.offsetScale < 1 && session.width > 0 && session.height > 0) {
-            rects.push(Qt.rect(session.x - 2, session.y - 2,
-                               session.width + 4, session.height + 4));
+        if (session.visible && session.offsetScale < 1 && session.width > 0 && session.height > 0)
+            add(session.x - 2, session.y - 2, session.width + 4, session.height + 4);
+        // Open popout (upstream Regions.qml uses ClipWrapper.reserved).
+        if (popoutsClip.visible && popoutsClip.reserved.width > 0 && popoutsClip.reserved.height > 0)
+            add(popoutsClip.reserved.x, popoutsClip.reserved.y,
+                popoutsClip.reserved.width, popoutsClip.reserved.height);
+        // Drawers: their animated geometry is mirrored into the native input
+        // region whenever it changes, so closing drawers never block clicks.
+        function addItem(item) {
+            if (!item || !item.visible || item.width <= 0 || item.height <= 0 || item.opacity <= 0.01)
+                return;
+            const p = item.mapToItem(interactionWrapper, 0, 0);
+            add(p.x, p.y, item.width, item.height);
         }
+        root.screenState; // dependency: opening state changes the region
+        addItem(launcher);
+        addItem(dashboard);
+        addItem(sidebar);
+        addItem(osd);
         return rects;
+    }
+
+    function anyDrawerOpen(): bool {
+        return root.screenState && (root.screenState.session || root.screenState.launcher
+            || root.screenState.dashboard || root.screenState.sidebar);
+    }
+
+    function inItem(item, x, y): bool {
+        if (!item || !item.visible || item.width <= 0 || item.height <= 0)
+            return false;
+        const p = item.mapToItem(interactionWrapper, 0, 0);
+        return x >= p.x - 4 && x <= p.x + item.width + 4
+            && y >= p.y - 4 && y <= p.y + item.height + 4;
+    }
+
+    function updateShellFocus(): void {
+        if (!root.screenState)
+            return;
+        if (anyDrawerOpen()) {
+            root.acquireKeyboardFocus();
+            if (root.screenState.launcher)
+                Qt.callLater(() => {
+                    if (root.screenState.launcher)
+                        launcher.focusSearch();
+                });
+        } else {
+            root.releaseKeyboardFocus();
+        }
+    }
+
+    function onGlobalMousePressed(x, y, button): void {
+        if (!root.screenState || !anyDrawerOpen())
+            return;
+        // Clicks on the bar are handled by the bar items themselves.
+        const inBar = barWrapper.atBottom ? y >= root.height - barWrapper.contentWidth
+            : y <= barWrapper.contentWidth;
+        if (inBar)
+            return;
+        if (inItem(session, x, y) || inItem(launcher, x, y)
+                || inItem(dashboard, x, y) || inItem(sidebar, x, y)
+                || inItem(osd, x, y) || inPopouts(x, y))
+            return;
+        ShellState.closeDrawers();
+    }
+
+    Connections {
+        target: root.screenState
+        function onSessionChanged(): void {
+            if (root.screenState.session) {
+                root.screenState.launcher = false;
+                root.screenState.dashboard = false;
+                root.screenState.sidebar = false;
+            }
+            root.updateShellFocus();
+        }
+        function onLauncherChanged(): void {
+            if (root.screenState.launcher) {
+                root.screenState.dashboard = false;
+                root.screenState.sidebar = false;
+                root.screenState.session = false;
+            }
+            root.updateShellFocus();
+        }
+        function onDashboardChanged(): void {
+            if (root.screenState.dashboard) {
+                root.screenState.launcher = false;
+                root.screenState.sidebar = false;
+                root.screenState.session = false;
+                popoutsClip.content.hasCurrent = false;
+            }
+            root.updateShellFocus();
+        }
+        function onSidebarChanged(): void {
+            if (root.screenState.sidebar) {
+                root.screenState.launcher = false;
+                root.screenState.dashboard = false;
+                root.screenState.session = false;
+            }
+            root.updateShellFocus();
+        }
+    }
+
+    Shortcut {
+        sequence: "Esc"
+        enabled: root.anyDrawerOpen()
+        onActivated: {
+            ShellState.closeDrawers();
+            root.releaseKeyboardFocus();
+        }
+    }
+
+    function inPopouts(x, y) {
+        if (!popoutsClip.visible || popoutsClip.targetHeight <= 0)
+            return false;
+        const rounding = Config.border.rounding * Tokens.scale;
+        return x >= popoutsClip.targetX - rounding && x <= popoutsClip.targetX + popoutsClip.targetWidth + rounding
+            && y >= popoutsClip.targetY - rounding && y <= popoutsClip.targetY + popoutsClip.targetHeight + rounding;
+    }
+
+    function updatePointer(x, y) {
+        pointerPosition = Qt.point(x, y);
+        if (root.hasFullscreen)
+            return;
+        const inBar = barWrapper.atBottom ? y >= root.height - barWrapper.contentWidth
+            : y <= barWrapper.contentWidth;
+        if (inBar && !root.screenState.dashboard) {
+            barWrapper.checkPopout(x, y);
+        } else if (!popoutsClip.hovered && !inPopouts(x, y)) {
+            const name = popoutsClip.content.currentName;
+            if (name && !name.startsWith("traymenu") && popoutsClip.content.hasCurrent) {
+                popoutsClip.content.hasCurrent = false;
+                barWrapper.closeTray();
+            }
+        }
     }
 
     Behavior on surfaceColour {
@@ -162,6 +305,20 @@ OverlayWindow {
             borderBottom: barWrapper.bottomInset - anchors.margins - root.sdfBorderOffset
             group: blobGroup
         }
+
+        // Popout background surface (upstream PanelBg popoutBg).  Drawn in the
+        // background layer behind the popout contents and above the frame.
+        StyledRect {
+            id: popoutBg
+
+            visible: popoutsClip.visible && popoutsClip.content.width > 0 && popoutsClip.content.height > 0
+            x: popoutsClip.x + popoutsClip.content.x
+            y: popoutsClip.y + popoutsClip.content.y
+            width: popoutsClip.content.width
+            height: popoutsClip.content.height
+            radius: Tokens.rounding.extraLarge
+            color: Colours.tPalette.m3surface
+        }
     }
 
     Item {
@@ -179,7 +336,7 @@ OverlayWindow {
 
             screen: root.shellScreen
             screenState: root.screenState
-            popouts: popoutsHost
+            popouts: popoutsClip.content
             fullscreen: root.hasFullscreen
 
             HoverHandler {
@@ -212,17 +369,38 @@ OverlayWindow {
             // Same 160 ms grace period as the upstream popoutLeaveTimer.
             interval: 160
             onTriggered: {
-                if (barHover.hovered)
+                if (barHover.hovered || popoutsClip.hovered
+                        || root.inPopouts(root.pointerPosition.x, root.pointerPosition.y))
                     return;
                 barWrapper.isHovered = false;
-                popoutsHost.close();
+                if (!Config.bar.showOnHover)
+                    popoutsClip.content.hasCurrent = false;
+                else
+                    popoutsClip.content.hasCurrent = false;
+                barWrapper.closeTray();
             }
         }
 
-        BarPopouts.Wrapper {
-            id: popoutsHost
+        HoverHandler {
+            id: surfaceHover
 
+            onHoveredChanged: {
+                if (!hovered)
+                    popoutLeaveTimer.restart();
+            }
+            onPointChanged: {
+                if (hovered)
+                    root.updatePointer(point.position.x, point.position.y);
+            }
+        }
+
+        BarPopouts.ClipWrapper {
+            id: popoutsClip
+
+            z: 3
             screen: root.shellScreen
+            borderThickness: root.borderThickness
+            atBottom: barWrapper.atBottom
         }
 
         // Session drawer (upstream Drawers/Panels.qml: right edge, vertically
@@ -231,10 +409,54 @@ OverlayWindow {
         Session.Wrapper {
             id: session
 
+            z: 2
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
             screenState: root.screenState
             sidebarVisible: false
+        }
+
+        Launcher.Wrapper {
+            id: launcher
+
+            z: 4
+            screenState: root.screenState
+            bottomMargin: 14 + root.borderThickness
+        }
+
+        Dashboard.Wrapper {
+            id: dashboard
+
+            z: 4
+            screenState: root.screenState
+            topMargin: 12 + root.borderThickness
+        }
+
+        Sidebar.Wrapper {
+            id: sidebar
+
+            z: 4
+            screenState: root.screenState
+            topMargin: 12 + root.borderThickness
+        }
+
+        Osd.Wrapper {
+            id: osd
+
+            z: 5
+            screenState: root.screenState
+        }
+
+        // The original launcher opens with a drag from the bottom edge.
+        // Clicking the taskbar logo is an equivalent Windows trigger.
+        MouseArea {
+            x: 0
+            y: 0
+            width: 52 * Tokens.scale
+            height: 52 * Tokens.scale
+            z: 20
+            hoverEnabled: false
+            onClicked: ShellState.setLauncher(root.screenState, !root.screenState.launcher)
         }
     }
 }

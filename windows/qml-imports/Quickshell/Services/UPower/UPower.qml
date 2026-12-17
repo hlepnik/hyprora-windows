@@ -18,6 +18,8 @@ Singleton {
                 return UPowerDeviceState.Discharging;
             return UPowerDeviceState.FullyCharged;
         }
+        readonly property int timeToEmpty: WindowsInfo.onBattery ? WindowsInfo.batteryLifeTime : 0
+        readonly property int timeToFull: 0
     }
     readonly property bool onBattery: WindowsInfo.onBattery
 }

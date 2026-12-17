@@ -1,2 +1,9 @@
 module qs.modules.bar.popouts
 Wrapper 1.0 Wrapper.qml
+ClipWrapper 1.0 ClipWrapper.qml
+PopoutState 1.0 PopoutState.qml
+Content 1.0 Content.qml
+LockStatus 1.0 LockStatus.qml
+Battery 1.0 Battery.qml
+NotificationQuickActions 1.0 NotificationQuickActions.qml
+VpnQuickActions 1.0 VpnQuickActions.qml

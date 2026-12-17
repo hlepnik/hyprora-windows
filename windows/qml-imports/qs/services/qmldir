@@ -1,5 +1,6 @@
 module qs.services
 singleton Audio 1.0 Audio.qml
+singleton Effects 1.0 Effects.qml
 singleton Colours 1.0 Colours.qml
 singleton Hypr 1.0 Hypr.qml
 singleton ManagedVPN 1.0 ManagedVPN.qml

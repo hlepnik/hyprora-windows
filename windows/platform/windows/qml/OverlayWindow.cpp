@@ -7,6 +7,9 @@
 
 #include <QBitmap>
 #include <QDebug>
+#include <QCursor>
+#include <QCoreApplication>
+#include <QSet>
 #include <QPointer>
 #include <QEvent>
 #include <QGuiApplication>
@@ -19,6 +22,10 @@
 #include <QVariantMap>
 #include <QVector>
 #include <cmath>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 using Hyprora::Platform::Windows::applyPanelWindowStyle;
 
@@ -56,6 +63,32 @@ QRegion roundedRectRegion(const QRectF &rect, qreal radius)
     return region.translated(left, top);
 }
 
+#ifdef Q_OS_WIN
+QSet<OverlayWindow *> s_overlayWindows;
+HHOOK s_mouseHook = nullptr;
+
+LRESULT CALLBACK hyproraOverlayMouseProc(int code, WPARAM wParam, LPARAM lParam)
+{
+    if (code == HC_ACTION && (wParam == WM_LBUTTONDOWN || wParam == WM_RBUTTONDOWN || wParam == WM_MBUTTONDOWN)) {
+        const int qtButton = wParam == WM_LBUTTONDOWN ? 1 : wParam == WM_RBUTTONDOWN ? 2 : 4;
+        const QPoint globalPos = QCursor::pos();
+        const QList<OverlayWindow *> windows = s_overlayWindows.values();
+        for (OverlayWindow *window : windows) {
+            if (!window)
+                continue;
+            QPointer<OverlayWindow> guard(window);
+            QMetaObject::invokeMethod(window, [guard, globalPos, qtButton]() {
+                if (!guard)
+                    return;
+                const QPointF local = guard->mapFromGlobal(QPointF(globalPos));
+                emit guard->globalMousePressed(local.x(), local.y(), qtButton);
+            }, Qt::QueuedConnection);
+        }
+    }
+    return CallNextHookEx(s_mouseHook, code, wParam, lParam);
+}
+#endif
+
 } // namespace
 
 OverlayWindow::OverlayWindow(QQuickWindow *parent)
@@ -72,6 +105,23 @@ OverlayWindow::OverlayWindow(QQuickWindow *parent)
     connect(this, &QQuickWindow::devicePixelRatioChanged, this, [this]() {
         applyGeometry(QStringLiteral("devicePixelRatio changed"));
     });
+#ifdef Q_OS_WIN
+    s_overlayWindows.insert(this);
+    if (!s_mouseHook && QCoreApplication::instance()) {
+        s_mouseHook = SetWindowsHookExW(WH_MOUSE_LL, hyproraOverlayMouseProc, GetModuleHandleW(nullptr), 0);
+    }
+#endif
+}
+
+OverlayWindow::~OverlayWindow()
+{
+#ifdef Q_OS_WIN
+    s_overlayWindows.remove(this);
+    if (s_overlayWindows.isEmpty() && s_mouseHook) {
+        UnhookWindowsHookEx(s_mouseHook);
+        s_mouseHook = nullptr;
+    }
+#endif
 }
 
 void OverlayWindow::setTargetScreen(QScreen *target)
@@ -114,6 +164,61 @@ void OverlayWindow::setMaskFullScreen(bool full)
 void OverlayWindow::requestClose()
 {
     emit closeRequested();
+}
+
+bool OverlayWindow::acquireKeyboardFocus()
+{
+#ifdef Q_OS_WIN
+    const HWND hwnd = reinterpret_cast<HWND>(winId());
+    if (!hwnd)
+        return false;
+    if (!m_keyboardFocusActive) {
+        const HWND previous = GetForegroundWindow();
+        m_previousForeground = (previous && previous != hwnd)
+            ? reinterpret_cast<quintptr>(previous) : 0;
+        LONG_PTR exStyle = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        exStyle &= ~static_cast<LONG_PTR>(WS_EX_NOACTIVATE);
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, exStyle);
+        m_keyboardFocusActive = true;
+        emit keyboardFocusActiveChanged();
+    }
+    SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_FRAMECHANGED);
+    const HWND foreground = GetForegroundWindow();
+    const DWORD foregroundThread = foreground ? GetWindowThreadProcessId(foreground, nullptr) : 0;
+    const DWORD currentThread = GetCurrentThreadId();
+    const bool attached = foregroundThread && foregroundThread != currentThread
+        && AttachThreadInput(currentThread, foregroundThread, TRUE);
+    BringWindowToTop(hwnd);
+    SetForegroundWindow(hwnd);
+    SetActiveWindow(hwnd);
+    SetFocus(hwnd);
+    if (attached)
+        AttachThreadInput(currentThread, foregroundThread, FALSE);
+    return GetForegroundWindow() == hwnd;
+#else
+    return false;
+#endif
+}
+
+void OverlayWindow::releaseKeyboardFocus()
+{
+#ifdef Q_OS_WIN
+    if (!m_keyboardFocusActive)
+        return;
+    const HWND hwnd = reinterpret_cast<HWND>(winId());
+    if (hwnd) {
+        LONG_PTR exStyle = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        exStyle |= static_cast<LONG_PTR>(WS_EX_NOACTIVATE);
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, exStyle);
+    }
+    const HWND previous = reinterpret_cast<HWND>(m_previousForeground);
+    m_previousForeground = 0;
+    if (previous && IsWindow(previous))
+        SetForegroundWindow(previous);
+    m_keyboardFocusActive = false;
+    emit keyboardFocusActiveChanged();
+#endif
 }
 
 void OverlayWindow::prepareForShow()

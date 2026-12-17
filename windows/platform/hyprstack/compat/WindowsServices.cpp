@@ -533,13 +533,54 @@ QPixmap WindowsIconProvider::requestPixmap(const QString &id, QSize *size, const
                 target = QDir::toNativeSeparators(resolved);
         }
         SHFILEINFOW info{};
-        if (SHGetFileInfoW(target.toStdWString().c_str(), 0, &info, sizeof(info),
-                           SHGFI_ICON | SHGFI_LARGEICON)
+        const UINT flags = SHGFI_ICON | SHGFI_LARGEICON;
+        if (SHGetFileInfoW(target.toStdWString().c_str(), 0, &info, sizeof(info), flags)
             && info.hIcon) {
             const QImage image = QImage::fromHICON(info.hIcon);
             DestroyIcon(info.hIcon);
             if (!image.isNull())
                 pixmap = QPixmap::fromImage(image);
+        }
+
+        // Some .lnk targets (notably .msc, Store apps and shortcuts whose
+        // resolved target has no embedded icon) do not yield hIcon from
+        // SHGetFileInfoW.  Fall back to ExtractIconEx on the shortcut/target
+        // and, finally, to the attributes-based shell lookup.
+        if (pixmap.isNull()) {
+            HICON large = nullptr;
+            HICON smallIcon = nullptr;
+            if (ExtractIconExW(target.toStdWString().c_str(), 0, &large, &smallIcon, 1) > 0 && large) {
+                const QImage image = QImage::fromHICON(large);
+                DestroyIcon(large);
+                if (smallIcon)
+                    DestroyIcon(smallIcon);
+                if (!image.isNull())
+                    pixmap = QPixmap::fromImage(image);
+            }
+        }
+        if (pixmap.isNull()) {
+            SHFILEINFOW attrInfo{};
+            if (SHGetFileInfoW(target.toStdWString().c_str(), FILE_ATTRIBUTE_NORMAL, &attrInfo,
+                               sizeof(attrInfo), flags | SHGFI_USEFILEATTRIBUTES)
+                && attrInfo.hIcon) {
+                const QImage image = QImage::fromHICON(attrInfo.hIcon);
+                DestroyIcon(attrInfo.hIcon);
+                if (!image.isNull())
+                    pixmap = QPixmap::fromImage(image);
+            }
+        }
+        // Last resort for stubborn shortcuts: ask the shell for the .lnk itself.
+        if (pixmap.isNull() && target != QDir::toNativeSeparators(raw)
+            && raw.endsWith(QStringLiteral(".lnk"), Qt::CaseInsensitive)) {
+            SHFILEINFOW linkInfo{};
+            if (SHGetFileInfoW(QDir::toNativeSeparators(raw).toStdWString().c_str(), 0,
+                               &linkInfo, sizeof(linkInfo), flags)
+                && linkInfo.hIcon) {
+                const QImage image = QImage::fromHICON(linkInfo.hIcon);
+                DestroyIcon(linkInfo.hIcon);
+                if (!image.isNull())
+                    pixmap = QPixmap::fromImage(image);
+            }
         }
 #endif
         if (!pixmap.isNull())

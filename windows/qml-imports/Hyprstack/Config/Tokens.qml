@@ -241,6 +241,14 @@ QtObject {
         utilities: {
             width: 430 * scale,
             toastWidth: 430 * scale
+        },
+        launcher: {
+            itemWidth: 600 * scale,
+            itemHeight: 57 * scale
+        },
+        osd: {
+            sliderWidth: 30 * scale,
+            sliderHeight: 150 * scale
         }
     })
 

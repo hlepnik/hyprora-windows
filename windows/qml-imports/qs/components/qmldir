@@ -4,9 +4,13 @@ CAnim 1.0 CAnim.qml
 GoopSurface 1.0 GoopSurface.qml
 Logo 1.0 Logo.qml
 MaterialIcon 1.0 MaterialIcon.qml
+PopoutContentReveal 1.0 PopoutContentReveal.qml
 ScreenState 1.0 ScreenState.qml
 StateLayer 1.0 StateLayer.qml
 StyledAnim 1.0 StyledAnim.qml
 StyledClippingRect 1.0 StyledClippingRect.qml
 StyledRect 1.0 StyledRect.qml
 StyledText 1.0 StyledText.qml
+AnchorAnim 1.0 AnchorAnim.qml
+AnimLoader 1.0 AnimLoader.qml
+PanelMotion 1.0 PanelMotion.qml

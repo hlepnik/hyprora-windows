@@ -99,6 +99,13 @@ QtObject {
 
     readonly property QtObject dashboard: QtObject {
         property bool enabled: true
+        property bool showOnHover: false
+        property int dragThreshold: 40
+        property bool atBottom: false
+        property bool showDashboard: true
+        property bool showMedia: false
+        property bool showPerformance: true
+        property bool showWeather: false
     }
 
     readonly property QtObject services: QtObject {
@@ -133,6 +140,29 @@ QtObject {
             property var hibernate: ["hibernate"]
             property var reboot: ["reboot"]
         }
+    }
+
+    readonly property QtObject osd: QtObject {
+        property bool enabled: true
+        property int side: 1 // Right
+        property bool showOnHover: false
+        property int hideDelay: 2000
+        // Brightness and microphone capture are not exposed by the Windows
+        // APIs used in this port; keep the OSD to real audio state only.
+        property bool enableBrightness: false
+        property bool enableMicrophone: false
+    }
+
+    readonly property QtObject launcher: QtObject {
+        property bool enabled: true
+        property bool showOnHover: false
+        property int maxShown: 7
+        property int dragThreshold: 50
+        property string actionPrefix: ">"
+        property string specialPrefix: "@"
+        property bool vimKeybinds: false
+        property var favouriteApps: []
+        property var hiddenApps: []
     }
 
     readonly property QtObject background: QtObject {

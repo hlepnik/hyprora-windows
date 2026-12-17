@@ -601,6 +601,8 @@ void WindowsInfo::poll()
     double battery = 1.0;
     bool charging = false;
     bool onBattery = false;
+    int batteryLifeTime = 0;
+    int powerProfile = 1;
     bool network = false;
 
 #ifdef Q_OS_WIN
@@ -647,16 +649,74 @@ void WindowsInfo::poll()
             battery = qBound(0.0, static_cast<double>(power.BatteryLifePercent) / 100.0, 1.0);
         charging = power.ACLineStatus == 1;
         onBattery = power.ACLineStatus == 0;
+        batteryLifeTime = power.BatteryLifeTime == static_cast<DWORD>(-1) ? 0 : static_cast<int>(power.BatteryLifeTime);
+    }
+
+    {
+        GUID *active = nullptr;
+        if (SUCCEEDED(PowerGetActiveScheme(nullptr, &active)) && active) {
+            if (IsEqualGUID(*active, GUID_MAX_POWER_SAVINGS))
+                powerProfile = 0;
+            else if (IsEqualGUID(*active, GUID_MIN_POWER_SAVINGS))
+                powerProfile = 2;
+            else
+                powerProfile = 1;
+            CoTaskMemFree(active);
+        }
     }
 
     DWORD networkFlags = 0;
     network = InternetGetConnectedState(&networkFlags, 0) != FALSE;
+
+    // Real CPU / memory / uptime samples (used by the Dashboard).
+    double cpuUsage = m_cpuUsage;
+    double memoryPercent = m_memoryPercent;
+    int memoryUsedMb = m_memoryUsedMb;
+    int memoryTotalMb = m_memoryTotalMb;
+    int uptimeSeconds = m_uptimeSeconds;
+    {
+        FILETIME idleTime {}, kernelTime {}, userTime {};
+        if (GetSystemTimes(&idleTime, &kernelTime, &userTime)) {
+            auto toU64 = [](const FILETIME &ft) -> quint64 {
+                ULARGE_INTEGER value;
+                value.LowPart = ft.dwLowDateTime;
+                value.HighPart = ft.dwHighDateTime;
+                return value.QuadPart;
+            };
+            const quint64 idle = toU64(idleTime);
+            const quint64 kernel = toU64(kernelTime);
+            const quint64 user = toU64(userTime);
+            if (m_cpuPrimed) {
+                const quint64 idleDelta = idle - m_prevIdleTime;
+                const quint64 kernelDelta = kernel - m_prevKernelTime;
+                const quint64 userDelta = user - m_prevUserTime;
+                const quint64 total = kernelDelta + userDelta;
+                if (total > 0) {
+                    const double usage = 1.0 - static_cast<double>(idleDelta) / static_cast<double>(total);
+                    cpuUsage = qBound(0.0, usage, 1.0);
+                }
+            }
+            m_prevIdleTime = idle;
+            m_prevKernelTime = kernel;
+            m_prevUserTime = user;
+            m_cpuPrimed = true;
+        }
+        MEMORYSTATUSEX memory {};
+        memory.dwLength = sizeof(memory);
+        if (GlobalMemoryStatusEx(&memory)) {
+            memoryTotalMb = static_cast<int>(memory.ullTotalPhys / (1024 * 1024));
+            memoryUsedMb = static_cast<int>((memory.ullTotalPhys - memory.ullAvailPhys) / (1024 * 1024));
+            memoryPercent = memoryTotalMb > 0 ? static_cast<double>(memoryUsedMb) / memoryTotalMb : 0.0;
+        }
+        uptimeSeconds = static_cast<int>(GetTickCount64() / 1000ULL);
+    }
 #endif
 
     const bool didChange = title != m_title || className != m_class || address != m_address
         || pid != m_pid || caps != m_caps || num != m_num || layout != m_layout
         || hasBattery != m_hasBattery || !qFuzzyCompare(battery + 1.0, m_battery + 1.0)
-        || charging != m_charging || onBattery != m_onBattery || network != m_network;
+        || charging != m_charging || onBattery != m_onBattery || batteryLifeTime != m_batteryLifeTime
+        || powerProfile != m_powerProfile || network != m_network;
     if (didChange) {
         m_title = title;
         m_class = className;
@@ -669,11 +729,24 @@ void WindowsInfo::poll()
         m_battery = battery;
         m_charging = charging;
         m_onBattery = onBattery;
+        m_batteryLifeTime = batteryLifeTime;
+        m_powerProfile = powerProfile;
         m_network = network;
         emit changed();
     }
 
 #ifdef Q_OS_WIN
+    if (!qFuzzyCompare(cpuUsage + 0.001, m_cpuUsage + 0.001)
+        || !qFuzzyCompare(memoryPercent + 0.001, m_memoryPercent + 0.001)
+        || memoryUsedMb != m_memoryUsedMb || memoryTotalMb != m_memoryTotalMb
+        || uptimeSeconds != m_uptimeSeconds) {
+        m_cpuUsage = cpuUsage;
+        m_memoryPercent = memoryPercent;
+        m_memoryUsedMb = memoryUsedMb;
+        m_memoryTotalMb = memoryTotalMb;
+        m_uptimeSeconds = uptimeSeconds;
+        emit systemStatsChanged();
+    }
     pollWindows();
     pollAudio();
 #endif
@@ -900,6 +973,20 @@ void WindowsInfo::pollWindows()
         m_windows = collect.result;
         emit windowsChanged();
     }
+}
+
+bool WindowsInfo::setPowerProfile(int profile)
+{
+    const GUID *scheme = nullptr;
+    if (profile == 0)
+        scheme = &GUID_MAX_POWER_SAVINGS;
+    else if (profile == 2)
+        scheme = &GUID_MIN_POWER_SAVINGS;
+    else
+        scheme = &GUID_TYPICAL_POWER_SAVINGS;
+    const bool ok = SUCCEEDED(PowerSetActiveScheme(nullptr, scheme));
+    poll();
+    return ok;
 }
 
 void WindowsInfo::pollAudio()
